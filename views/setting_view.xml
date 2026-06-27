@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="res_config_settings_view_form_property" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.property</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//form" position="inside">
+
+                <block title="Property Management"
+                       name="property_management"
+                       description="Configure accounting for property contracts">
+
+                    <setting string="Rent Clearing Account">
+                        <field name="rent_clearing_account_id" options="{'no_create': True}"/>
+                    </setting>
+
+                    <setting string="Owner Payable Account">
+                        <field name="owner_payable_account_id" options="{'no_create': True}"/>
+                    </setting>
+
+                    <setting string="Commission Account">
+                        <field name="commission_account_id" options="{'no_create': True}"/>
+                    </setting>
+
+                    <setting string="maintenance Account">
+                        <field name="maintenance_income_account_id" options="{'no_create': True}"/>
+                    </setting>
+
+                    <setting string="VAT Account">
+                        <field name="vat_account_id" options="{'no_create': True}"/>
+                    </setting>
+
+                    <setting string="Insurance Account">
+                        <field name="insurance_deposit_payable" options="{'no_create': True}"/>
+                    </setting>
+
+                    <setting string="Water Account">
+                        <field name="water_payable" options="{'no_create': True}"/>
+                    </setting>
+
+                    <setting string="settlement">
+                        <field name="settlement_account_id" options="{'no_create': True}"/>
+                    </setting>
+
+                    <setting string="reservation_income">
+                        <field name="reservation_income_account_id" options="{'no_create': True}"/>
+                    </setting>
+
+                </block>
+
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>
+
+
+
+
+
+

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_property_report_wizard_form" model="ir.ui.view">
+        <field name="name">property.report.wizard.form</field>
+        <field name="model">property.report.wizard</field>
+        <field name="arch" type="xml">
+            <form string="تقرير سداد وتغطية المستأجرين">
+                <div style="background: linear-gradient(135deg, #0284c7 0%, #082f49 100%); padding: 20px; margin: -16px -16px 20px -16px; border-radius: 8px 8px 0 0;">
+                    <h2 style="color: white; margin: 0; text-align: center; font-size: 22px;">
+                        <i class="fa fa-pie-chart me-2"/> تقرير سداد وتغطية المستأجرين
+                    </h2>
+                    <p style="color: rgba(255,255,255,0.7); text-align: center; margin: 8px 0 0 0; font-size: 13px;">
+                        حدد حالة العقود المراد تصفيتها لطباعة التقرير بصيغة PDF
+                    </p>
+                </div>
+
+                <group>
+                    <group string="⚙️ إعدادات التقرير">
+                        <field name="report_type" widget="radio" options="{'horizontal': true}" invisible="1"/>
+                        <field name="building_id" options="{'no_create': True}"/>
+                    </group>
+                    <group string="🔍 الفلترة والتصفية">
+                        <field name="contract_state" invisible="report_type not in ('contracts', 'tenant_payments')"/>
+                        <field name="unit_state" invisible="report_type != 'units'"/>
+                    </group>
+                </group>
+
+                <footer>
+                    <button name="action_print_report" string="🖨️ طباعة التقرير (PDF)" type="object" class="btn btn-primary" icon="fa-print"/>
+                    <button string="إلغاء" class="btn btn-light ms-2" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- الأكشن المسؤول عن فتح هذه النافذة المنبثقة -->
+    <record id="action_property_report_wizard" model="ir.actions.act_window">
+        <field name="name">مركز طباعة التقارير</field>
+        <field name="res_model">property.report.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

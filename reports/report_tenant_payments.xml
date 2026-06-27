@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_tenant_payments" model="ir.actions.report">
+        <field name="name">تقرير سداد وتغطية المستأجرين</field>
+        <field name="model">property.contract</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">mansor_rent.report_tenant_payments_template</field>
+        <field name="report_file">mansor_rent.report_tenant_payments_template</field>
+        <field name="print_report_name">'تقرير السداد والتغطية الزمنية - ' + (object.state or '')</field>
+    </record>
+
+    <template id="report_tenant_payments_template">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page" dir="rtl">
+                    <style>
+                        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&amp;display=swap');
+                        * { font-family: 'Tajawal', 'DejaVu Sans', Arial, sans-serif; }
+
+                        /* Header */
+                        .rpt-header {
+                            background: linear-gradient(135deg, #1e3a5f 0%, #0f2027 100%);
+                            color: white; padding: 18px 24px; border-radius: 10px;
+                            margin-bottom: 16px;
+                        }
+                        .rpt-header-top { display: flex; align-items: center; justify-content: space-between; }
+                        .rpt-title { font-size: 20px; font-weight: 900; color: white; margin: 0; }
+                        .rpt-subtitle { font-size: 11px; color: rgba(255,255,255,0.65); margin-top: 4px; }
+                        .rpt-date-badge {
+                            background: rgba(255,255,255,0.15); border-radius: 20px;
+                            padding: 5px 14px; font-size: 11px; color: white;
+                        }
+
+                        /* Table */
+                        table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 16px; }
+                        thead tr { background: #1e3a5f; }
+                        th { color: white; padding: 8px 7px; text-align: center; font-weight: 700; border: 1px solid #2d4a6e; }
+                        td { padding: 7px 7px; border: 1px solid #e9ecef; text-align: center; vertical-align: middle; color: #1e293b; }
+                        tbody tr:nth-child(even) { background: #f8fafc; }
+                        tbody tr:hover { background: #eff6ff; }
+                        
+                        .total-row td { background: #1e3a5f !important; color: white; font-weight: 700; }
+                        
+                        /* Alert Rows */
+                        .row-warning { background-color: #fef2f2 !important; }
+                        
+                        /* Pills */
+                        .pill { padding: 3px 8px; border-radius: 15px; font-weight: bold; font-size: 10px; display: inline-block; }
+                        .pill-green { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+                        .pill-red { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+                        .pill-blue { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+
+                        /* Footer */
+                        .footer { margin-top: 16px; text-align: center; font-size: 9px; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 8px; }
+                    </style>
+
+                    <!-- Header -->
+                    <div class="rpt-header">
+                        <div class="rpt-header-top">
+                            <div>
+                                <div class="rpt-title"><i class="fa fa-pie-chart" style="margin-left: 8px;"></i>تقرير التغطية الزمنية وسداد المستأجرين</div>
+                                <div class="rpt-subtitle">
+                                    توضيح الحالة المالية للمستأجرين وربطها بالتغطية الزمنية
+                                </div>
+                            </div>
+                            <div class="rpt-date-badge">
+                                عدد العقود: <t t-esc="len(docs)"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Table -->
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:4%;">م</th>
+                                <th style="width:12%;">رقم العقد</th>
+                                <th style="width:18%;">المستأجر</th>
+                                <th style="width:12%;">رقم الوحدة</th>
+                                <th style="width:10%;">الإيجار الكلي</th>
+                                <th style="width:10%;">المسدد الفعلي</th>
+                                <th style="width:10%;">المتبقي عليه</th>
+                                <th style="width:12%;">الفترة المغطاة</th>
+                                <th style="width:12%;">مدفوع حتى تاريخ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="idx" t-value="0"/>
+                            <t t-set="sum_rent" t-value="0"/>
+                            <t t-set="sum_paid" t-value="0"/>
+                            <t t-set="sum_residual" t-value="0"/>
+                            
+                            <t t-foreach="docs" t-as="c">
+                                <t t-set="idx" t-value="idx + 1"/>
+                                
+                                <!-- Calculations -->
+                                <t t-set="rent_amt" t-value="c.rent_amount or 0"/>
+                                <t t-set="paid_amt" t-value="c.total_paid_amount or 0"/>
+                                <t t-set="residual_amt" t-value="rent_amt - paid_amt"/>
+                                
+                                <t t-set="sum_rent" t-value="sum_rent + rent_amt"/>
+                                <t t-set="sum_paid" t-value="sum_paid + paid_amt"/>
+                                <t t-set="sum_residual" t-value="sum_residual + residual_amt"/>
+                                
+                                <!-- Warning Condition: If paid_until is in the past, row gets red tint -->
+                                <t t-set="is_overdue" t-value="c.paid_until_date and c.paid_until_date &lt; datetime.datetime.now().date()"/>
+                                
+                                <tr t-att-class="'row-warning' if is_overdue else ''">
+                                    <td><t t-esc="idx"/></td>
+                                    <td style="font-weight:700;"><t t-esc="c.name"/></td>
+                                    <td><t t-esc="c.tenant_id.name"/></td>
+                                    <td><t t-esc="c.unit_id.name"/></td>
+                                    
+                                    <!-- Financials -->
+                                    <td style="font-weight:700;"><t t-esc="'{:,.0f}'.format(rent_amt)"/></td>
+                                    <td style="color: #16a34a; font-weight:700;"><t t-esc="'{:,.0f}'.format(paid_amt)"/></td>
+                                    <td style="color: #dc2626; font-weight:700;"><t t-esc="'{:,.0f}'.format(residual_amt)"/></td>
+                                    
+                                    <!-- Durations -->
+                                    <td>
+                                        <div t-att-class="'pill ' + ('pill-green' if paid_amt == rent_amt else ('pill-blue' if paid_amt > 0 else 'pill-red'))">
+                                            <t t-esc="c.paid_duration_text"/>
+                                        </div>
+                                    </td>
+                                    <td style="font-weight:700;">
+                                        <t t-esc="c.paid_until_date.strftime('%Y/%m/%d') if c.paid_until_date else 'غير متوفر'"/>
+                                    </td>
+                                </tr>
+                            </t>
+                            
+                            <!-- Total Row -->
+                            <tr class="total-row">
+                                <td colspan="4" style="text-align:right; padding-left:12px;">الإجماليات العامة</td>
+                                <td><t t-esc="'{:,.0f}'.format(sum_rent)"/></td>
+                                <td><t t-esc="'{:,.0f}'.format(sum_paid)"/></td>
+                                <td><t t-esc="'{:,.0f}'.format(sum_residual)"/></td>
+                                <td colspan="2"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="footer">
+                        نظام إدارة العقارات — تاريخ الإنشاء:
+                        <span t-esc="datetime.datetime.now().strftime('%Y/%m/%d %H:%M')"/>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>

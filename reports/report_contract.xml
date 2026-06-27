@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- ================= 1. تعريف أمر الطباعة (ليظهر زر Print في الشاشة) ================= -->
+    <record id="action_report_property_contract" model="ir.actions.report">
+        <field name="name">طباعة عقد الإيجار</field>
+        <field name="model">property.contract</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">mansor_rent.report_property_contract_template</field>
+        <field name="report_file">mansor_rent.report_property_contract_template</field>
+        <field name="print_report_name">'عقد إيجار - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_property_contract"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- ================= 2. تصميم شكل العقد الورقي المُنسّق (QWeb Template) ================= -->
+    <template id="report_property_contract_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <!-- يستدعي الهيكل الافتراضي للشركة (شعار الشركة وعنوانها من الإعدادات) -->
+                <t t-call="web.external_layout">
+                    <div class="page" dir="rtl" style="font-family: Tajawal, Arial, sans-serif; text-align: right;">
+                        
+                        <!-- الترويسة -->
+                        <div class="text-center mb-4">
+                            <h2 style="color: #2C3E50; font-weight: bold; border-bottom: 2px solid #2C3E50; padding-bottom: 10px;">عقد إيجار عقار</h2>
+                            <h5 class="text-muted mt-2">رقم المرجع: <span t-field="doc.name"/></h5>
+                        </div>
+
+                        <!-- الأطراف المعنية -->
+                        <div class="row mt-4 px-3">
+                            <div class="col-6 border-end">
+                                <h5 class="text-primary">الطرف الأول (مؤجر / مدير الأملاك)</h5>
+                                <strong>الاسم: </strong> <span t-field="doc.owner_id.name"/><br/>
+                                <strong>رقم الهاتف: </strong> <span t-field="doc.owner_id.phone"/>
+                            </div>
+                            <div class="col-6 px-4">
+                                <h5 class="text-primary">الطرف الثاني (المستأجر)</h5>
+                                <strong>الاسم: </strong> <span t-field="doc.tenant_id.name"/><br/>
+                                <strong>رقم الهاتف: </strong> <span t-field="doc.tenant_id.phone"/>
+                            </div>
+                        </div>
+
+                        <hr class="mt-4 mb-4"/>
+
+                        <!-- تفاصيل الوحدة -->
+                        <h5 class="text-primary mb-3">بيانات العين المؤجرة وتاريخ العقد</h5>
+                        <table class="table table-bordered table-sm">
+                            <tbody>
+                                <tr>
+                                    <td class="table-light" style="width: 25%;"><strong>المبنى:</strong></td>
+                                    <td style="width: 25%;"><span t-field="doc.building_id.name"/></td>
+                                    <td class="table-light" style="width: 25%;"><strong>الوحدة:</strong></td>
+                                    <td style="width: 25%;"><span t-field="doc.unit_id.name"/></td>
+                                </tr>
+                                <tr>
+                                    <td class="table-light"><strong>بداية العقد:</strong></td>
+                                    <td><span t-field="doc.start_date"/></td>
+                                    <td class="table-light"><strong>نهاية العقد:</strong></td>
+                                    <td><span t-field="doc.end_date"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- البيانات المالية -->
+                        <h5 class="text-primary mt-4 mb-3">الالتزامات المالية</h5>
+                        <table class="table table-bordered table-sm">
+                            <tbody>
+                                <tr>
+                                    <td class="table-light" style="width: 25%;"><strong>قيمة الإيجار:</strong></td>
+                                    <td style="width: 25%;"><strong class="text-danger"><span t-field="doc.rent_amount"/> ريال</strong></td>
+                                    <td class="table-light" style="width: 25%;"><strong>توزع على:</strong></td>
+                                    <td style="width: 25%;"><span t-field="doc.number_of_amount"/> دفعات</td>
+                                </tr>
+                                <tr>
+                                    <td class="table-light"><strong>مبلغ التأمين:</strong></td>
+                                    <td><span t-field="doc.insurance_amount"/> ريال</td>
+                                    <td class="table-light"><strong>رسوم المياه:</strong></td>
+                                    <td>
+                                        <t t-if="doc.include_water">
+                                            <span class="text-success">مشمولة في الإيجار مجاناً</span>
+                                        </t>
+                                        <t t-else="">
+                                            <span t-field="doc.water_amount"/> ريال
+                                        </t>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- الشروط الخاصة -->
+                        <div class="mt-4" t-if="doc.notes">
+                            <h5 class="text-primary">الشروط الإضافية والملاحظات</h5>
+                            <div class="p-3 bg-light border" style="font-size: 14px;">
+                                <!-- نستخدم raw لطباعة الملاحظات بتنسيق الـ HTML الذي كتبه المستخدم -->
+                                <span t-item="doc.notes" t-out="doc.notes"/>
+                            </div>
+                        </div>
+
+                        <!-- التوقيعات -->
+                        <div class="row mt-5 pt-5 text-center">
+                            <div class="col-6">
+                                <strong>توقيع الطرف الأول</strong>
+                                <br/><br/><br/>
+                                <span>..................................................</span>
+                            </div>
+                            <div class="col-6">
+                                <strong>توقيع الطرف الثاني مقرّاً بسلامة الوحدة</strong>
+                                <br/><br/><br/>
+                                <span>..................................................</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mansor_rent.DashboardTemplate" owl="1">
+        <div class="estate-dashboard-container">
+            
+            <!-- إضافة كلاس text-start لضمان بقائها على اليمين في الواجهة العربية -->
+            <div class="dashboard-header mb-4 text-start">
+                <h1 class="dashboard-title"><i class="fa fa-chart-pie"></i>لوحة القيادة</h1>
+                <p class="dashboard-subtitle">نظرة عامة على أداء نظام التأجير والأملاك</p>
+            </div>
+            
+            <div class="row g-4">
+                
+                <!-- فواتير العملاء -->
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card info-card" t-on-click="openCustomerInvoices">
+                        <div class="stat-icon"><i class="fa fa-file-text-o"></i></div>
+                        <div class="stat-content">
+                            <h3 class="stat-value"><t t-esc="state.statistics.customer_invoices.total || 0"/></h3>
+                            <span class="stat-label">فواتير العملاء</span>
+                            
+                            <div class="stat-sub">
+                                <div class="sub-pill pill-success" title="مدفوعة">
+                                    <i class="fa fa-circle"></i> مدفوعة: <t t-esc="state.statistics.customer_invoices.paid || 0"/>
+                                </div>
+                                <div class="sub-pill pill-danger" title="غير مدفوعة">
+                                    <i class="fa fa-circle"></i> غير مدفوعة: <t t-esc="state.statistics.customer_invoices.unpaid || 0"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- العقود -->
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card teal-card" t-on-click="openContracts">
+                        <div class="stat-icon"><i class="fa fa-pencil-square-o"></i></div>
+                        <div class="stat-content">
+                            <h3 class="stat-value"><t t-esc="state.statistics.contracts.total || 0"/></h3>
+                            <span class="stat-label">العقود</span>
+                            
+                            <div class="stat-sub">
+                                <div class="sub-pill pill-success" title="نشط">
+                                    <i class="fa fa-circle"></i> نشط: <t t-esc="state.statistics.contracts.active || 0"/>
+                                </div>
+                                <div class="sub-pill pill-warning" title="منتهي">
+                                    <i class="fa fa-circle"></i> منتهي: <t t-esc="state.statistics.contracts.expired || 0"/>
+                                </div>
+                                <div class="sub-pill pill-danger" title="ملغي">
+                                    <i class="fa fa-circle"></i> ملغي: <t t-esc="state.statistics.contracts.cancelled || 0"/>
+                                </div>
+                                <div class="sub-pill pill-info" title="مسودة">
+                                    <i class="fa fa-circle"></i> مسودة: <t t-esc="state.statistics.contracts.draft || 0"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الوحدات -->
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card green-card" t-on-click="openUnits">
+                        <div class="stat-icon"><i class="fa fa-home"></i></div>
+                        <div class="stat-content">
+                            <h3 class="stat-value"><t t-esc="state.statistics.units.total || 0"/></h3>
+                            <span class="stat-label">الوحدات</span>
+                            
+                            <div class="stat-sub">
+                                <div class="sub-pill pill-info" title="مؤجرة">
+                                    <i class="fa fa-circle"></i> مؤجرة: <t t-esc="state.statistics.units.rented || 0"/>
+                                </div>
+                                <div class="sub-pill pill-success" title="شاغرة">
+                                    <i class="fa fa-circle"></i> شاغرة: <t t-esc="state.statistics.units.available || 0"/>
+                                </div>
+                                <div class="sub-pill pill-warning" title="محجوزة">
+                                    <i class="fa fa-circle"></i> محجوزة: <t t-esc="state.statistics.units.reserved || 0"/>
+                                </div>
+                                <div class="sub-pill pill-secondary" title="صيانة">
+                                    <i class="fa fa-circle"></i> صيانة: <t t-esc="state.statistics.units.maintenance || 0"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- المباني -->
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card blue-card" t-on-click="openBuildings">
+                        <div class="stat-icon"><i class="fa fa-building"></i></div>
+                        <div class="stat-content">
+                            <h3 class="stat-value"><t t-esc="state.statistics.buildings || 0"/></h3>
+                            <span class="stat-label">المباني</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الملاك (تم استرجاعها كبطاقة مستقلة) -->
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card purple-card" t-on-click="openOwners">
+                        <div class="stat-icon"><i class="fa fa-user-circle"></i></div>
+                        <div class="stat-content">
+                            <h3 class="stat-value"><t t-esc="state.statistics.owners || 0"/></h3>
+                            <span class="stat-label">الملاك</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- المستأجرين -->
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card orange-card" t-on-click="openTenants">
+                        <div class="stat-icon"><i class="fa fa-users"></i></div>
+                        <div class="stat-content">
+                            <h3 class="stat-value"><t t-esc="state.statistics.tenants || 0"/></h3>
+                            <span class="stat-label">المستأجرين</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- فواتير الملاك -->
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card gold-card" t-on-click="openOwnerStatements">
+                        <div class="stat-icon"><i class="fa fa-money"></i></div>
+                        <div class="stat-content">
+                            <h3 class="stat-value"><t t-esc="state.statistics.owner_statements.total || 0"/></h3>
+                            <span class="stat-label">فواتير الملاك</span>
+                            
+                            <div class="stat-sub">
+                                <div class="sub-pill pill-success">
+                                    <i class="fa fa-circle"></i> مسددة: <t t-esc="state.statistics.owner_statements.paid || 0"/>
+                                </div>
+                                <div class="sub-pill pill-danger">
+                                    <i class="fa fa-circle"></i> مستحقة: <t t-esc="state.statistics.owner_statements.unpaid || 0"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الحجوزات -->
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card pink-card" t-on-click="openReservations">
+                        <div class="stat-icon"><i class="fa fa-calendar-check-o"></i></div>
+                        <div class="stat-content">
+                            <h3 class="stat-value" style="font-size: 22px;">إدارة</h3>
+                            <span class="stat-label">الحجوزات</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الصيانة -->
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-card red-card" t-on-click="openMaintenance">
+                        <div class="stat-icon"><i class="fa fa-wrench"></i></div>
+                        <div class="stat-content">
+                            <h3 class="stat-value"><t t-esc="state.statistics.maintenance || 0"/></h3>
+                            <span class="stat-label">الصيانة</span>
+                        </div>
+                    </div>
+                </div>
+                                <!-- مركز التقارير الشاملة -->
+                <!-- <div class="col-lg-3 col-md-6">
+                    <div class="stat-card gray-card" t-on-click="openReportsWizard">
+                        <div class="stat-icon"><i class="fa fa-bar-chart"></i></div>
+                        <div class="stat-content">
+                            <h3 class="stat-value" style="font-size: 22px;">مركز</h3>
+                            <span class="stat-label">التقارير الشاملة</span>
+                        </div>
+                    </div>
+                </div> -->
+
+
+            </div>
+        </div>
+    </t>
+</templates>

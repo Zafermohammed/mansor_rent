@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- الأكشن المسؤول عن فتح لوحة ذكاء الأعمال كشاشة كاملة -->
+    <record id="action_reports_dashboard_client" model="ir.actions.client">
+        <field name="name">مركز التقارير (BI)</field>
+        <field name="tag">mansor_rent.action_reports_dashboard</field>
+        <field name="target">fullscreen</field> <!-- يفتح كشاشة كاملة لتغطية كل شيء -->
+    </record>
+
+    <!-- قائمة شريط المهام لفتح المركز (مخفية بناءً على طلب العميل) -->
+    <!--
+    <menuitem id="menu_bi_dashboard" 
+              name="مركز التقارير" 
+              parent="mansor_rent.menu_property_root" 
+              action="action_reports_dashboard_client"
+              sequence="50"/>
+    -->
+</odoo>

@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================== -->
+    <!-- 1. الأكشنز الذكية للمستأجر -->
+    <!-- ============================================== -->
+    <record id="action_tenant_contracts_filtered" model="ir.actions.act_window">
+        <field name="name">عقود المستأجر</field>
+        <field name="res_model">property.contract</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('tenant_id', '=', active_id)]</field>
+        <field name="context">{'default_tenant_id': active_id}</field>
+    </record>
+
+    <!-- ============================================== -->
+    <!-- 🎨 الشاشة الرئيسية للمستأجر (Primary Mode) -->
+    <!-- ============================================== -->
+    <record id="view_property_renter_form" model="ir.ui.view">
+        <field name="name">res.partner.renter.form.primary</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <!-- 🔴 السر هنا: Primary Mode يفصل الشاشة تماماً عن جهات الاتصال العادية -->
+        <field name="mode">primary</field> 
+        <field name="arch" type="xml">
+
+            <!-- مسح التابات القديمة بالكامل (بدون التأثير على النظام) -->
+            <xpath expr="//page[@name='contact_addresses']" position="replace"/>
+            <xpath expr="//page[@name='sales_purchases']" position="replace"/>
+
+            <!-- إبادة صندوق الأزرار القديم (Sales/Invoiced) ووضع زر العقود فقط -->
+            <!-- الحفاظ على صندوق الأزرار الأصلي (لإظهار الفواتير وكشف الحساب) وإضافة العقود -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="%(action_tenant_contracts_filtered)d" type="action" class="oe_stat_button" icon="fa-file-text">
+                    <field string="العقود" name="total_contracts" widget="statinfo"/>
+                </button>
+            </xpath>
+
+            
+            <!-- تدمير عنوان أودو القديم (Brandon) واستبداله بتصميمنا الفاخر -->
+            <xpath expr="//div[hasclass('oe_title')]" position="replace">
+                <div class="oe_title mb-3 mt-1">
+                    <label for="name" class="oe_edit_only fw-bold" style="color: #000000;" string="اسم المستأجر"/>
+                    <h1 style="color: #000000; font-weight: 900; font-size: 28px;">
+                        <field name="name" placeholder="أدخل اسم المستأجر هنا..." required="1" style="color: #000000 !important;"/>
+                    </h1>
+                    <div style="font-size: 14px; margin-top: 5px;">
+                        <i class="fa fa-id-badge me-1" style="color: #000000;"/> 
+                        <span style="color: #000000; font-weight: bold;">كود المستأجر: </span>
+                        <field name="tenant_code" readonly="1" style="color: #000000 !important; font-weight: bold; background: #e2e8f0; padding: 2px 8px; border-radius: 6px;"/>
+                    </div>
+                </div>
+            </xpath>
+
+            <!-- تدمير البيانات القديمة المكررة واستبدالها بكروتنا الفاخرة -->
+            <xpath expr="//sheet/group" position="replace">
+                <div class="row mt-4 mb-4">
+                    <div class="col-md-6 mb-4">
+                        <div style="background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border: 2px solid #cbd5e1; border-radius: 16px; padding: 25px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); height: 100%;">
+                            <h5 style="color: #000000; font-weight: 900; margin-bottom: 20px; border-bottom: 2px solid #cbd5e1; padding-bottom: 12px;">
+                                <i class="fa fa-address-card-o me-2" style="color: #3b82f6;"/> بيانات الاتصال (للزكاة والعقود)
+                            </h5>
+                            <div class="mb-3">
+                                <label for="street" class="form-label fw-bold" style="font-size: 13px; color: #000000;">العنوان الوطني</label>
+                                <field name="street" class="form-control w-100 fw-bold mb-2" style="border-radius: 8px; border: 1px solid #94a3b8; padding: 8px; background: white; color: #000000 !important;" placeholder="الشارع..."/>
+                                <field name="street2" class="form-control w-100 fw-bold mb-2" style="border-radius: 8px; border: 1px solid #94a3b8; padding: 8px; background: white; color: #000000 !important;" placeholder="الشارع 2..."/>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6"><field name="city" class="form-control w-100 fw-bold" style="border-radius: 8px; border: 1px solid #94a3b8; padding: 8px; background: white; color: #000000 !important;" placeholder="المدينة"/></div>
+                                    <div class="col-6"><field name="state_id" class="form-control w-100 fw-bold" style="border-radius: 8px; border: 1px solid #94a3b8; padding: 8px; background: white; color: #000000 !important;" placeholder="المنطقة"/></div>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-4"><field name="zip" class="form-control w-100 fw-bold" style="border-radius: 8px; border: 1px solid #94a3b8; padding: 8px; background: white; color: #000000 !important;" placeholder="الرمز البريدي"/></div>
+                                    <div class="col-8"><field name="country_id" class="form-control w-100 fw-bold" style="border-radius: 8px; border: 1px solid #94a3b8; padding: 8px; background: white; color: #000000 !important;" placeholder="الدولة"/></div>
+                                </div>
+                            </div>
+                            <hr style="border-top: 1px dashed #94a3b8; margin: 20px 0;"/>
+                            <div class="row g-3">
+                                <div class="col-md-6"><label for="phone" class="form-label fw-bold" style="font-size: 13px; color: #000000;">رقم الهاتف</label><field name="phone" class="form-control w-100 fw-bold" style="border-radius: 8px; border: 1px solid #94a3b8; padding: 8px; background: white; color: #000000 !important;"/></div>
+                                <div class="col-md-6"><label for="mobile" class="form-label fw-bold" style="font-size: 13px; color: #000000;">الجوال</label><field name="mobile" class="form-control w-100 fw-bold" style="border-radius: 8px; border: 1px solid #94a3b8; padding: 8px; background: white; color: #000000 !important;"/></div>
+                                <div class="col-md-12"><label for="vat" class="form-label fw-bold" style="font-size: 13px; color: #000000;">الرقم الضريبي (VAT)</label><field name="vat" class="form-control w-100 fw-bold" style="border-radius: 8px; border: 1px solid #94a3b8; padding: 8px; background: white; color: #000000 !important;"/></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-4">
+                        <div style="background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border: 2px solid #cbd5e1; border-radius: 16px; padding: 25px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); height: 100%;">
+                            <h5 style="color: #000000; font-weight: 900; margin-bottom: 20px; border-bottom: 2px solid #cbd5e1; padding-bottom: 12px;">
+                                <i class="fa fa-id-card-o me-2" style="color: #f97316;"/> البيانات الرسمية للمستأجر
+                            </h5>
+                            <div class="row g-3">
+                                <div class="col-md-12"><label for="id_number" class="form-label fw-bold" style="font-size: 13px; color: #000000;">رقم الهوية</label><field name="id_number" required="1" class="form-control w-100 text-center fw-bold" style="border-radius: 8px; background: white; border: 1px solid #94a3b8; padding: 8px; color: #000000 !important; font-size: 18px;"/></div>
+                                <div class="col-md-6"><label for="birthdate" class="form-label fw-bold" style="font-size: 13px; color: #000000;">تاريخ الميلاد</label><field name="birthdate" required="1" class="form-control w-100 text-center fw-bold" style="border-radius: 8px; background: white; border: 1px solid #94a3b8; padding: 8px; color: #000000 !important;"/></div>
+                                <div class="col-md-6"><label for="nationality" class="form-label fw-bold" style="font-size: 13px; color: #000000;">الجنسية</label><field name="nationality" required="1" class="form-control w-100 text-center fw-bold" style="border-radius: 8px; background: white; border: 1px solid #94a3b8; padding: 8px; color: #000000 !important;"/></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+
+            <!-- الهيدر (أزرار الحجز والعقد) -->
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_create_reservation" type="object" class="oe_highlight" style="background-color: #3b82f6; border-color: #3b82f6; border-radius: 8px; font-weight: bold; padding: 8px 20px; font-size: 14px;" string="إنشاء حجز (Reservation)"/>
+                    <button name="action_create_contract" type="object" class="btn-success" style="background-color: #10b981; border-color: #10b981; border-radius: 8px; font-weight: bold; margin-left: 10px; padding: 8px 20px; font-size: 14px;" string="إنشاء عقد (Contract)"/>
+                </header>
+            </xpath>
+
+            <!-- المرفقات أولاً ثم الحجوزات -->
+            <xpath expr="//page[@name='accounting']" position="before">
+                <page string="المرفقات (Attachments)">
+                    <field name="attachments"/>
+                </page>
+                <page string="الحجوزات (Reservations)">
+                    <field name="reservation_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="start_date"/>
+                            <field name="booking_fees"/>
+                            <field name="state" widget="badge" decoration-success="state == 'confirmed'" decoration-info="state == 'draft'" decoration-danger="state == 'cancelled'"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ============================================== -->
+    <!-- 3. كانبان وقائمة المستأجرين -->
+    <!-- ============================================== -->
+    <record id="view_property_renter_kanban" model="ir.ui.view">
+        <field name="name">res.partner.renter.kanban</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="tenant_code"/>
+                <field name="phone"/>
+                <field name="total_contracts"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click" style="border-radius: 16px; padding: 15px; background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+                            <div class="row align-items-center mb-2">
+                                <div class="col-8"><strong style="font-size: 18px; color: #000000; font-weight: 800;"><field name="name"/></strong></div>
+                                <div class="col-4 text-end"><span class="badge" style="background-color: #10b981; font-size: 12px; border-radius: 8px; color: white;"><field name="tenant_code"/></span></div>
+                            </div>
+                            <hr style="margin: 10px 0; border-top: 1px dashed #cbd5e1;"/>
+                            <div class="row mt-2">
+                                <div class="col-12 mb-1" style="color: #000000; font-weight: bold;"><i class="fa fa-phone me-2" style="color: #10b981;"/> <field name="phone" placeholder="لا يوجد هاتف"/></div>
+                                <div class="col-12" style="color: #000000; font-weight: bold;"><i class="fa fa-file-text me-2" style="color: #3b82f6;"/> <strong><field name="total_contracts"/></strong> عقود نشطة</div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_property_renter_list" model="ir.ui.view">
+        <field name="name">res.partner.renter.list</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Tenants">
+                <field name="tenant_code"/>
+                <field name="name"/>
+                <field name="phone"/>
+                <field name="nationality"/>
+                <field name="total_contracts"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ============================================== -->
+    <!-- 4. الأكشن والربط الحصري -->
+    <!-- ============================================== -->
+    <record id="action_property_renters" model="ir.actions.act_window">
+        <field name="name">Tenants</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('partner_type', '=', 'tenant')]</field>
+        <field name="context">{'default_partner_type': 'tenant'}</field>
+    </record>
+
+    <!-- الربط الإجباري للأكشن بالشاشات المخصصة للمستأجر فقط -->
+    <record id="action_property_renters_kanban_view" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="view_property_renter_kanban"/>
+        <field name="act_window_id" ref="action_property_renters"/>
+    </record>
+
+    <record id="action_property_renters_list_view" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_property_renter_list"/>
+        <field name="act_window_id" ref="action_property_renters"/>
+    </record>
+
+    <record id="action_property_renters_form_view" model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_property_renter_form"/>
+        <field name="act_window_id" ref="action_property_renters"/>
+    </record>
+
+    <!-- <menuitem id="menu_property_root" name="Property Management" sequence="1"/>
+    <menuitem id="menu_property_tenant" name="Tenants" parent="menu_property_root" action="action_property_renters" sequence="50"/> -->
+
+</odoo>

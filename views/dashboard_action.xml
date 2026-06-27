@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- استدعاء الشاشة الخاصة بنا (Client Action) -->
+    <record id="action_estate_dashboard" model="ir.actions.client">
+        <field name="name">لوحة القيادة</field>
+        <field name="tag">estate_dashboard_action</field>
+    </record>
+
+    <!-- قائمة القائمة (Menu Item) -->
+    <!-- اجعل الـ parent هو القائمة الرئيسية لمديولك لكي تظهر اللوحة أولاً -->
+    <!-- <menuitem id="menu_estate_dashboard" 
+              name="لوحة القيادة" 
+              action="action_estate_dashboard" 
+              sequence="1"/> -->
+</odoo>

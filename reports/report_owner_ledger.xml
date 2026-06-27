@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_owner_ledger" model="ir.actions.report">
+        <field name="name">كشف حساب المالك</field>
+        <field name="model">owner.ledger.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">mansor_rent.report_owner_ledger_template</field>
+        <field name="report_file">mansor_rent.report_owner_ledger_template</field>
+        <field name="print_report_name">'كشف حساب - %s' % (object.owner_id.name)</field>
+    </record>
+
+    <template id="report_owner_ledger_template">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page" style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">
+                    <style>
+                        body { font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl; background-color: #ffffff; }
+                        
+                        .rpt-header { text-align: center; margin-bottom: 20px; background-color: #f8fafc; padding: 20px; border-radius: 10px; border: 1px solid #e2e8f0; }
+                        .rpt-header h1 { color: #0f172a; font-weight: 900; margin: 0 0 10px 0; font-size: 24px; }
+                        .rpt-header p { color: #64748b; font-size: 14px; margin: 0; font-weight: bold; }
+                        
+                        table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 20px; }
+                        th { background-color: #1e293b; color: white; padding: 10px 8px; text-align: center; border: 1px solid #94a3b8; font-weight: 700; }
+                        td { padding: 8px; border: 1px solid #e2e8f0; text-align: center; color: #1e293b; }
+                        tr:nth-child(even) { background-color: #f8fafc; }
+                        .total-row td { background-color: #0f172a !important; color: white !important; font-weight: 900; font-size: 13px; }
+                        
+                        /* Summary boxes using table display for wkhtmltopdf compatibility */
+                        .summary-wrapper { display: table; width: 100%; margin-top: 20px; border-collapse: collapse; }
+                        .summary-box { display: table-cell; padding: 15px; text-align: center; border: 1px solid #e2e8f0; background-color: #f8fafc; width: 25%; }
+                        .summary-title { font-size: 12px; color: #64748b; font-weight: 700; margin-bottom: 5px; }
+                        .summary-val { font-size: 18px; font-weight: 900; }
+                        
+                        .val-credit { color: #16a34a; }
+                        .val-debit { color: #dc2626; }
+                        .val-net { color: #0284c7; }
+                        
+                        .final-box { background-color: #0ea5e9 !important; border-color: #0ea5e9 !important; }
+                        .final-box .summary-title { color: #f0f9ff !important; }
+                        .final-box .summary-val { color: white !important; }
+                    </style>
+
+                    <div class="rpt-header">
+                        <h1>👤 كشف حساب المالك</h1>
+                        <p>
+                            المالك: <t t-esc="data['form']['owner_name']"/>
+                            <t t-if="data['form']['date_from']"> | من تاريخ: <t t-esc="data['form']['date_from']"/></t>
+                            <t t-if="data['form']['date_to']"> | إلى تاريخ: <t t-esc="data['form']['date_to']"/></t>
+                        </p>
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>التاريخ</th>
+                                <th style="width: 45%;">البيان</th>
+                                <th>مدين (مصروفات)</th>
+                                <th>دائن (مستحقات)</th>
+                                <th>الرصيد التراكمي</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- الرصيد الافتتاحي -->
+                            <tr style="background-color: #e2e8f0; font-weight: bold;">
+                                <td colspan="4" class="text-right">الرصيد الافتتاحي</td>
+                                <td>
+                                    <span t-esc="init_balance" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>
+                                </td>
+                            </tr>
+                            
+                            <!-- العمليات -->
+                            <t t-foreach="report_lines" t-as="line">
+                                <tr>
+                                    <td><span t-esc="line['date']"/></td>
+                                    <td class="text-right" style="text-align: right;">
+                                        <span t-esc="line['name']"/>
+                                        <t t-if="line['ref']"> - <span t-esc="line['ref']"/></t>
+                                    </td>
+                                    <td>
+                                        <t t-if="line['debit'] &gt; 0">
+                                            <span t-esc="line['debit']" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}" style="color: #dc2626;"/>
+                                        </t>
+                                    </td>
+                                    <td>
+                                        <t t-if="line['credit'] &gt; 0">
+                                            <span t-esc="line['credit']" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}" style="color: #16a34a;"/>
+                                        </t>
+                                    </td>
+                                    <td style="font-weight: bold;">
+                                        <span t-esc="line['balance']" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>
+                                    </td>
+                                </tr>
+                            </t>
+
+                            <!-- سطر المجاميع النهائية -->
+                            <tr class="total-row">
+                                <td colspan="2" class="text-right">المجـمـوع الكلي</td>
+                                <td>
+                                    <span t-esc="total_debit" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>
+                                </td>
+                                <td>
+                                    <span t-esc="total_credit" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>
+                                </td>
+                                <td>
+                                    <span t-esc="closing_balance" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <!-- ====== بطاقات الملخص ====== -->
+                    <div class="summary-wrapper">
+                        <!-- إجمالي الدائن (المستحقات) -->
+                        <div class="summary-box">
+                            <div class="summary-title">إجمالي المستحقات (دائن)</div>
+                            <div class="summary-val val-credit">
+                                <span t-esc="total_credit" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>
+                            </div>
+                        </div>
+
+                        <!-- إجمالي المدين (المصروفات) -->
+                        <div class="summary-box">
+                            <div class="summary-title">إجمالي المصروفات (مدين)</div>
+                            <div class="summary-val val-debit">
+                                <span t-esc="total_debit" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>
+                            </div>
+                        </div>
+
+                        <!-- صافي المستحق للمالك -->
+                        <div class="summary-box">
+                            <div class="summary-title">صافي المستحق للمالك</div>
+                            <div class="summary-val val-net">
+                                <span t-esc="total_credit - total_debit" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>
+                            </div>
+                        </div>
+
+                        <!-- الرصيد الختامي الحالي -->
+                        <div class="summary-box final-box">
+                            <div class="summary-title">الرصيد الختامي</div>
+                            <div class="summary-val">
+                                <span t-esc="closing_balance" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- تفسير الرصيد -->
+                    <div style="padding: 12px 20px; background-color: #f1f5f9; text-align: center; font-size: 13px; color: #475569; margin-top: 15px; border-radius: 8px; border: 1px solid #e2e8f0; font-weight: bold;">
+                        <t t-if="closing_balance &gt; 0">
+                                ✅ الرصيد دائن — يستحق المالك مبلغ 
+                                <strong><span t-esc="closing_balance" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/></strong>
+                                لم يُصرف له بعد.
+                            </t>
+                            <t t-elif="closing_balance &lt; 0">
+                                🔴 الرصيد مدين — تم صرف للمالك أكثر من مستحقاته بمقدار 
+                                <strong><span t-esc="closing_balance * -1" t-options="{'widget': 'monetary', 'display_currency': res_company.currency_id}"/></strong>.
+                            </t>
+                            <t t-else="">
+                                ✔️ الرصيد صفر — تم تسوية حساب المالك بالكامل.
+                            </t>
+                        </div>
+
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_owner_ledger_wizard_form" model="ir.ui.view">
+        <field name="name">owner.ledger.wizard.form</field>
+        <field name="model">owner.ledger.wizard</field>
+        <field name="arch" type="xml">
+            <form string="كشف حساب المالك">
+                <!-- Nice Banner Header -->
+                <div style="background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%); padding: 20px; margin: -16px -16px 20px -16px; border-radius: 8px 8px 0 0;">
+                    <h2 style="color: white; margin: 0; text-align: center; font-size: 22px;">
+                        <i class="fa fa-user-circle me-2"/> كشف حساب المالك
+                    </h2>
+                    <p style="color: rgba(255,255,255,0.8); text-align: center; margin: 8px 0 0 0; font-size: 13px;">
+                        تقرير تفصيلي بجميع الحركات المالية للمالك
+                    </p>
+                </div>
+                
+                <group>
+                    <group string="👤 بيانات المالك">
+                        <field name="owner_id" options="{'no_create': True}" domain="[('partner_type', '=', 'owner')]"/>
+                    </group>
+                    <group string="📅 الفترة الزمنية">
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                </group>
+                <footer>
+                    <button string="طباعة التقرير" name="action_print_report" type="object" class="btn-primary" icon="fa-print"/>
+                    <button string="إلغاء" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_owner_ledger_wizard" model="ir.actions.act_window">
+        <field name="name">كشف حساب المالك</field>
+        <field name="res_model">owner.ledger.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_owner_ledger_report"
+              name="كشف حساب المالك"
+              parent="mansor_rent.menu_reports_center"
+              action="action_owner_ledger_wizard"
+              sequence="30"/>
+</odoo>

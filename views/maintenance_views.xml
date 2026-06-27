@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_maintenance_request_form_inherit_real_estate" model="ir.ui.view">
+        <field name="name">maintenance.request.form.inherit.realestate</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_form"/>
+        <field name="arch" type="xml">
+            
+            <!-- 1. تجميل العنوان الرئيسي -->
+            <xpath expr="//label[@for='name']" position="attributes">
+                <attribute name="string">وصف المشكلة الأساسية</attribute>
+            </xpath>
+            <xpath expr="//field[@name='name']" position="attributes">
+                <attribute name="placeholder">اكتب هنا (مثال: تعطل المضخة الرئيسية)...</attribute>
+                <attribute name="class">fw-bolder fs-3 text-primary</attribute>
+            </xpath>
+
+            <!-- 2. تنظيف الشاشة العلوية من فوضى الحقول الافتراضية -->
+            <xpath expr="//field[@name='equipment_id']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+            <xpath expr="//field[@name='maintenance_type']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+            <xpath expr="//field[@name='maintenance_team_id']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+            <xpath expr="//field[@name='priority']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+            <xpath expr="//field[@name='email_cc']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+            <xpath expr="//field[@name='company_id']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+            <xpath expr="//label[@for='duration']" position="attributes"><attribute name="invisible">1</attribute></xpath>
+            <xpath expr="//div[field[@name='duration']]" position="attributes"><attribute name="invisible">1</attribute></xpath>
+            <xpath expr="//field[@name='request_date']" position="attributes"><attribute name="string">تاريخ فتح الطلب</attribute></xpath>
+
+            <xpath expr="//field[@name='schedule_date']" position="attributes"><attribute name="string">ميعاد التسليم المتوقع</attribute></xpath>
+            <xpath expr="//field[@name='user_id']" position="attributes"><attribute name="string">فني الصيانة (المنفذ)</attribute></xpath>
+
+            
+            <!-- 3. الأزرار الذكية العلوية (Smart Buttons) -->
+            <xpath expr="//sheet//div[hasclass('oe_title')]" position="before">
+                <div class="oe_button_box" name="button_box">
+                    
+                    <!-- الزر الأول: הפواتير -->
+                    <button name="action_view_maintenance_invoices" 
+                            type="object" 
+                            class="oe_stat_button text-primary" 
+                            icon="fa-file-text" 
+                            invisible="invoice_count == 0">
+                        <field name="invoice_count" widget="statinfo" string="فواتير التكاليف"/>
+                    </button>
+                    
+                    <!-- الزر الثاني: زمن التنفيذ (تم إجباره ليكون div بنفس خواص الزر ليمنع التداخل) -->
+                    <div class="btn oe_stat_button text-info border-start px-2 py-1" invisible="not is_execution_started" style="cursor: default;">
+                        <i class="fa fa-clock-o fa-fw fa-2x mx-1"/>
+                        <div class="o_stat_info">
+                            <span class="o_stat_value"><field name="time_in_progress" widget="float_time"/></span>
+                            <span class="o_stat_text">زمن التنفيذ</span>
+                        </div>
+                    </div>
+                    
+                </div>
+                <!-- حقول مخفية لضمان عمل الواجهة -->
+                <field name="invoice_count" invisible="1"/>
+                <field name="is_execution_started" invisible="1"/>
+                <field name="is_maintenance_done" invisible="1"/>
+            </xpath>
+
+
+            <!-- 4. أزرار العمليات Header بإضافات جمالية -->
+            <xpath expr="//header" position="inside">
+                <button name="action_execute_maintenance" string="بدء أمر التنفيذ" type="object" class="btn-warning rounded fw-bold" icon="fa-wrench" invisible="is_execution_started"/>
+                <button name="action_create_invoices" string="اعتماد التكاليف المالية" type="object" class="btn-primary rounded fw-bold" icon="fa-money" invisible="not is_execution_started or invoice_count &gt; 0 or is_maintenance_done"/>
+                <button name="action_close_maintenance" string="تم الإصلاح والإغلاق" type="object" class="btn-success rounded fw-bold" icon="fa-check-circle" invisible="not is_execution_started or is_maintenance_done"/>
+            </xpath>
+
+            <!-- 5. 💎 التحفة الفنية: اللوحة الحديثة والمنظمة بشكل التبويبات أسفل الشاشة 💎 -->
+            <xpath expr="//sheet/group" position="after">
+                <notebook class="mt-4">
+                    
+                    <!-- التبويب الأول: العقار والتدخل -->
+                    <page string="موقع المشكلة العقاري 🏢" name="property_info">
+                        <div class="row w-100 bg-light border rounded p-3 mb-4 mt-2 shadow-sm text-center ms-0 me-0">
+                            
+                            <div class="col-4 border-end">
+                                <span class="text-dark fw-bolder mb-0"> المستهدف بالصيانة</span>
+                                <div class="mt-2 text-primary fw-bolder fs-5">
+                                    <field name="property_target" widget="radio" options="{'horizontal': true}" readonly="is_execution_started"/>
+                                </div>
+                            </div>
+                            
+                            <!-- يظهر المبنى أو الوحدة بناءً على نوع الهدف -->
+                            <div class="col-4 border-end">
+                                <span class="text-dark fw-bolder mb-0" invisible="property_target != 'building'">المبنى السكني</span>
+                                <span class="text-dark fw-bolder mb-0" invisible="property_target != 'unit'">الوحدة (الشقة/المحل)</span>
+                                
+                                <div class="text-dark fw-bolder mb-0" invisible="property_target != 'building'">
+                                    <field name="building_id" required="property_target == 'building'" readonly="is_execution_started" nolabel="1" options="{'no_create': True, 'no_create_edit': True}"/>
+                                </div>
+                                <div class="text-dark fw-bolder mb-0" invisible="property_target != 'unit'">
+                                    <field name="unit_id" required="property_target == 'unit'" readonly="is_execution_started" options="{'no_create': True}" nolabel="1"/>
+                                </div>
+                            </div>
+                            
+                            <div class="col-4">
+                                <span class="text-muted fw-bold d-block mb-1"> نوع الصيانة</span>
+                                <div class="text-dark fw-bolder mb-0">
+                                     <field name="maint_type" widget="radio" options="{'horizontal': true}" readonly="is_execution_started"/>
+                                </div>
+                            </div>
+                        </div>
+                    </page>
+
+                    <!-- التبويب الثاني: الشؤون المالية وتوزيعها -->
+                    <page string="التكاليف المقدرة للمقاول 💰" name="financial_info" invisible="not is_execution_started">
+                        <group>
+                            <group string="من يتحمل التكلفة مالياً؟">
+                                <field name="cost_responsibility" widget="radio"
+                                    readonly="is_maintenance_done or invoice_count &gt; 0 or property_target == 'building'"/>
+                                
+                                <label for="owner_share" string="نسبة التوزيع المعتمدة" invisible="cost_responsibility != 'both' or property_target == 'building'"/>
+                                <div class="d-flex align-items-center" invisible="cost_responsibility != 'both' or property_target == 'building'">
+                                    <!-- نص المالك -->
+                                    <span class="text-primary fw-bold mx-2">المالك:</span>
+                                    <field name="owner_share" class="oe_inline text-center fw-bold text-primary" nolabel="1" readonly="is_maintenance_done"/>
+                                    <span class="text-primary fw-bold ms-1">%</span>
+                                    
+                                    <!-- علامة الزائد -->
+                                    <span class="oe_inline mx-3 fw-bold text-muted"> + </span>
+                                    
+                                    <!-- نص المستأجر -->
+                                    <span class="text-warning fw-bold mx-2" style="color: #f59e0b !important;">المستأجر:</span>
+                                    <field name="tenant_share" class="oe_inline text-center fw-bold text-warning" nolabel="1" readonly="is_maintenance_done"/>
+                                    <span class="text-warning fw-bold ms-1" style="color: #f59e0b !important;">%</span>
+                                </div>
+                            </group>
+
+                            
+                            <group string="مبلغ التعميد النهائي">
+                                <field name="total_cost" widget="monetary" string="التكلفة الكلية للعمل" class="fw-bolder fs-2 text-danger" readonly="is_maintenance_done or invoice_count &gt; 0"/>
+                            </group>
+                        </group>
+                    </page>
+
+                    <!-- التبويب الثالث: التقارير الختامية للتسليم -->
+                    <page string="الإصلاحات والتوثيق 🛠️" name="documentation_info" invisible="not is_execution_started">
+                        <group mt="3">
+                            <field name="done_repairs" placeholder="سجل هنا كامل التفاصيل التقنية وما يتم تغييره أو إصلاحه لتبرير التكلفة وإخلاء المسؤولية..." readonly="is_maintenance_done"/>
+                            <field name="receipt_attachments" widget="many2many_binary" string="رفع فاتورة المقاول / صور المشكلة" readonly="is_maintenance_done"/>
+                        </group>
+                    </page>
+
+                </notebook>
+            </xpath>
+            
+        </field>
+    </record>
+
+    <!-- إخفاء الفوضى الجانبية -->
+    <menuitem id="maintenance.menu_m_dashboard" active="False"/>
+    <menuitem id="maintenance.menu_equipment_form" active="False"/>
+    <menuitem id="maintenance.menu_m_request_calendar" active="False"/>
+    <menuitem id="maintenance.menu_maintenance_teams" active="False"/>
+    <menuitem id="maintenance.menu_maintenance_cat" active="False"/>
+</odoo>

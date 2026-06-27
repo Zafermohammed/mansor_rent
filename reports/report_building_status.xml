@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_building_status" model="ir.actions.report">
+        <field name="name">تقرير المباني والوحدات</field>
+        <field name="model">building.status.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">mansor_rent.report_building_status_template</field>
+        <field name="report_file">mansor_rent.report_building_status_template</field>
+        <field name="print_report_name">'تقرير المباني - ' + (object.building_id.name if object.building_id else 'جميع المباني')</field>
+    </record>
+
+    <template id="report_building_status_template">
+        <t t-call="web.html_container">
+            <t t-set="wizard" t-value="docs[0]"/>
+            <t t-set="buildings" t-value="docs[0]._get_buildings()"/>
+            <t t-call="web.external_layout">
+                <div class="page" dir="rtl">
+                    <style>
+                        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&amp;display=swap');
+                        * { font-family: 'Tajawal', 'DejaVu Sans', Arial, sans-serif; }
+                        .rpt-header { background-color: #134e4a; color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; text-align: center; }
+                        .rpt-header h1 { color: white; font-size: 22px; margin: 0 0 6px 0; }
+                        .building-card { border: 2px solid #e2e8f0; border-radius: 12px; margin-bottom: 24px; overflow: hidden; page-break-inside: avoid; }
+                        .building-card-header { background-color: #1e293b; color: white; padding: 14px 18px; }
+                        .building-card-header h3 { margin: 0; font-size: 16px; color: white; }
+                        .building-card-header .meta { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 4px; }
+                        .stats-bar { display: flex; background: #f8fafc; padding: 12px 18px; gap: 20px; border-bottom: 1px solid #e2e8f0; }
+                        .stat-item { text-align: center; }
+                        .stat-num { font-size: 22px; font-weight: 900; }
+                        .stat-label { font-size: 10px; color: #64748b; }
+                        .green { color: #22c55e; }
+                        .blue { color: #3b82f6; }
+                        .yellow { color: #f59e0b; }
+                        .red { color: #ef4444; }
+                        .section-heading { font-size: 13px; font-weight: 700; padding: 8px 12px; margin: 12px 18px 6px 18px; border-radius: 6px; }
+                        .heading-rented { background: #dbeafe; color: #1e40af; }
+                        .heading-vacant { background: #dcfce7; color: #166534; }
+                        .heading-maint { background: #fef3c7; color: #92400e; }
+                        table { width: 100%; border-collapse: collapse; font-size: 11px; margin: 0 0 12px 0; }
+                        th { background: #334155; color: white; padding: 7px 8px; text-align: center; border: 1px solid #e2e8f0; }
+                        td { padding: 6px 8px; border: 1px solid #f1f5f9; text-align: center; }
+                        tr:nth-child(even) { background: #f8fafc; }
+                        .badge-rented { background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 8px; font-size: 10px; }
+                        .badge-vacant { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 8px; font-size: 10px; }
+                        .badge-reserved { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 8px; font-size: 10px; }
+                        .badge-maint { background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 8px; font-size: 10px; }
+                        .occupancy-bar { height: 10px; background: #e2e8f0; border-radius: 5px; overflow: hidden; margin: 6px 18px; }
+                        .occupancy-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #16a34a); border-radius: 5px; }
+                        .footer { margin-top: 20px; text-align: center; font-size: 10px; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+                    </style>
+
+                    <!-- Header -->
+                    <div class="rpt-header">
+                        <h1>🏢 تقرير المباني والوحدات</h1>
+                        <p>
+                            تاريخ التقرير: <span t-esc="datetime.datetime.now().strftime('%Y/%m/%d')"/>
+                            | عدد المباني: <span t-esc="len(buildings)"/>
+                        </p>
+                    </div>
+
+                    <!-- Loop over buildings -->
+                    <t t-foreach="buildings" t-as="bld">
+                        <t t-set="rented_units" t-value="bld.unit_ids.filtered(lambda u: u.state == 'rented')"/>
+                        <t t-set="vacant_units" t-value="bld.unit_ids.filtered(lambda u: u.state == 'available')"/>
+                        <t t-set="reserved_units" t-value="bld.unit_ids.filtered(lambda u: u.state == 'reserved')"/>
+                        <t t-set="maint_units" t-value="bld.unit_ids.filtered(lambda u: u.state == 'maintenance')"/>
+                        <t t-set="total_u" t-value="len(bld.unit_ids) or 1"/>
+                        <t t-set="occ_pct" t-value="round(len(rented_units) * 100.0 / total_u)"/>
+                        <t t-set="maint_requests" t-value="wizard._get_maintenance_data(bld)"/>
+
+                        <div class="building-card">
+                            <!-- Building Header -->
+                            <div class="building-card-header">
+                                <h3>🏢 <t t-esc="bld.name"/>
+                                    <span style="font-size:12px; opacity:0.7; margin-right:8px;">(<t t-esc="bld.building_code"/>)</span>
+                                </h3>
+                                <div class="meta">
+                                    المالك: <t t-esc="bld.owner_id.name"/> |
+                                    العنوان: <t t-esc="bld.address"/> |
+                                    الطوابق: <t t-esc="bld.total_floor"/>
+                                </div>
+                            </div>
+
+                            <!-- Stats Bar -->
+                            <div class="stats-bar">
+                                <div class="stat-item">
+                                    <div class="stat-num"><t t-esc="len(bld.unit_ids)"/></div>
+                                    <div class="stat-label">إجمالي الوحدات</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-num blue"><t t-esc="len(rented_units)"/></div>
+                                    <div class="stat-label">مؤجرة</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-num green"><t t-esc="len(vacant_units)"/></div>
+                                    <div class="stat-label">شاغرة</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-num yellow"><t t-esc="len(reserved_units)"/></div>
+                                    <div class="stat-label">محجوزة</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-num" style="color:#1e293b;"><t t-esc="occ_pct"/>%</div>
+                                    <div class="stat-label">نسبة الإشغال</div>
+                                </div>
+                            </div>
+
+                            <!-- Occupancy Progress Bar -->
+                            <div class="occupancy-bar">
+                                <div class="occupancy-fill" t-att-style="'width:' + str(occ_pct) + '%; background-color:#16a34a; height:100%; border-radius:8px;'"/>
+                            </div>
+
+                            <!-- Rented Units Table -->
+                            <t t-if="rented_units and wizard.include_rented">
+                                <div class="section-heading heading-rented">🔑 الوحدات المؤجرة (<t t-esc="len(rented_units)"/>)</div>
+                                <table style="margin: 0 18px 12px 18px; width: calc(100% - 36px);">
+                                    <thead><tr>
+                                        <th>الوحدة</th><th>كود الوحدة</th><th>المستأجر</th>
+                                        <th>رقم العقد</th><th>تاريخ انتهاء العقد</th><th>الإيجار السنوي</th>
+                                    </tr></thead>
+                                    <tbody>
+                                        <t t-foreach="rented_units" t-as="u">
+                                            <t t-set="contract" t-value="env['property.contract'].search([('unit_id','=',u.id),('state','=','active')], limit=1)"/>
+                                            <tr>
+                                                <td><t t-esc="u.name"/></td>
+                                                <td><t t-esc="u.unit_code or '—'"/></td>
+                                                <td><t t-esc="u.tenant_id.name if u.tenant_id else '—'"/></td>
+                                                <td><t t-esc="contract.name if contract else '—'"/></td>
+                                                <td>
+                                                    <t t-if="contract and contract.end_date">
+                                                        <t t-esc="contract.end_date.strftime('%Y/%m/%d')"/>
+                                                    </t>
+                                                    <t t-else="">—</t>
+                                                </td>
+                                                <td><t t-esc="'{:,.0f}'.format(contract.rent_amount or 0) if contract else '—'"/></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </t>
+
+                            <!-- Vacant Units Table -->
+                            <t t-if="vacant_units and wizard.include_vacant">
+                                <div class="section-heading heading-vacant">🔓 الوحدات الشاغرة (<t t-esc="len(vacant_units)"/>)</div>
+                                <table style="margin: 0 18px 12px 18px; width: calc(100% - 36px);">
+                                    <thead><tr>
+                                        <th>الوحدة</th><th>كود الوحدة</th><th>الطابق</th>
+                                        <th>المساحة م²</th><th>السعر المقترح</th><th>النوع</th>
+                                    </tr></thead>
+                                    <tbody>
+                                        <t t-foreach="vacant_units" t-as="u">
+                                            <tr>
+                                                <td><t t-esc="u.name"/></td>
+                                                <td><t t-esc="u.unit_code or '—'"/></td>
+                                                <td><t t-esc="u.floor or '—'"/></td>
+                                                <td><t t-esc="'{:,.0f}'.format(u.area or 0)"/></td>
+                                                <td><t t-esc="'{:,.0f}'.format(u.rent_price or 0)"/></td>
+                                                <td><t t-esc="u.unit_type_id.name or '—'"/></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </t>
+
+                            <!-- Maintenance Requests -->
+                            <t t-if="maint_requests and wizard.include_maintenance">
+                                <div class="section-heading heading-maint">🔧 مصروفات الصيانة (<t t-esc="len(maint_requests)"/> طلب)</div>
+                                <table style="margin: 0 18px 16px 18px; width: calc(100% - 36px);">
+                                    <thead><tr>
+                                        <th>الطلب</th><th>الوحدة/المبنى</th><th>النوع</th>
+                                        <th>التكلفة الكلية</th><th>من يتحمل</th><th>الحالة</th>
+                                    </tr></thead>
+                                    <tbody>
+                                        <t t-foreach="maint_requests" t-as="m">
+                                            <tr>
+                                                <td style="font-size:10px;"><t t-esc="m.name"/></td>
+                                                <td><t t-esc="m.unit_id.name if m.unit_id else (m.building_id.name if m.building_id else '—')"/></td>
+                                                <td><t t-esc="dict([('corrective','تصحيحية'),('comprehensive','شاملة')]).get(m.maint_type, m.maint_type or '—')"/></td>
+                                                <td><t t-esc="'{:,.2f}'.format(m.total_cost or 0)"/></td>
+                                                <td><t t-esc="dict([('owner','المالك'),('tenant','المستأجر'),('both','الطرفين')]).get(m.cost_responsibility, '—')"/></td>
+                                                <td><t t-esc="m.stage_id.name if m.stage_id else '—'"/></td>
+                                            </tr>
+                                        </t>
+                                        <tr style="background:#1e293b; color:white; font-weight:700;">
+                                            <td colspan="3" style="text-align:right;">إجمالي تكاليف الصيانة</td>
+                                            <td><t t-esc="'{:,.2f}'.format(sum(maint_requests.mapped('total_cost')))"/></td>
+                                            <td colspan="2"/>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </t>
+
+                        </div><!-- end building-card -->
+                    </t>
+
+                    <div class="footer">
+                        تم إنشاء هذا التقرير بواسطة نظام إدارة العقارات —
+                        <span t-esc="datetime.datetime.now().strftime('%Y/%m/%d %H:%M')"/>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>

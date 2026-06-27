@@ -1,0 +1,307 @@
+
+<odoo>
+
+    <record id="view_propert_building_form" model="ir.ui.view">
+        <field name="name">property.building.form</field>
+        <field name="model">property.building</field>
+        <field name="arch" type="xml">
+            <form string="Building">
+               
+                <sheet>
+                    <!-- صندوق الإحصائيات (الزر الذكي للوحدات) -->
+                    <div class="oe_button_box owner_button_box" name="button_box">
+                        <button type="object" name="action_view_units" class="oe_stat_button" icon="fa-home" title="عرض الوحدات">
+                            <div class="o_stat_info">
+                                <field name="total_units" widget="statinfo" string="الوحدات"/>
+                            </div>
+                        </button>
+
+                        <!-- زر الخطة التحليلية (مراكز تكلفة الوحدات) -->
+                        <button name="action_view_building_analytic_accounts" 
+                                type="object" 
+                                class="oe_stat_button" 
+                                icon="fa-pie-chart" 
+                                invisible="not analytic_plan_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text" style="color: #0284c7; font-weight: bold;">  الحساب التحليلي الشامل</span>
+                            </div>
+                        </button>
+
+                        <!-- زر تقرير المبنى -->
+                        <button name="action_building_report" 
+                                type="object" 
+                                class="oe_stat_button" 
+                                icon="fa-bar-chart"
+                                invisible="not id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text" style="color: #7c3aed; font-weight: bold;">تقرير المبنى</span>
+                            </div>
+                        </button>
+
+                        <!-- زر مركز تكلفة المبنى (للصيانة العامة) -->
+                        <button name="action_open_building_analytic_account" 
+                                type="object" 
+                                class="oe_stat_button" 
+                                icon="fa-building" 
+                                invisible="not analytic_account_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text" style="color: #dc2626; font-weight: bold;"> تكاليف صيانة المبنى</span>
+                            </div>
+                        </button>
+
+                        <!-- حقل مخفي لاستخدامه في invisible -->
+                        <field name="analytic_account_id" invisible="1"/>
+
+                    </div>
+
+                    
+
+
+                    <!-- صورة المبنى الأساسية بجوار العنوان -->
+                    <field name="image_building" widget="image" class="oe_avatar shadow-sm me-3" style="border-radius: 12px;"/>
+                    
+                    <!-- عنوان فاخر للمبنى مع الكود -->
+                    <div class="oe_title mb-4 mt-2">
+                        <label for="name" class="oe_edit_only fw-bold" style="color: #64748b;" string="اسم المبنى"/>
+                        <h1 style="color: #0f172a; font-weight: 900; font-size: 32px;">
+                            <field name="name" placeholder="أدخل اسم المبنى..." required="1" style="color: #0f172a !important;"/>
+                        </h1>
+                        <div style="font-size: 15px; margin-top: 8px;">
+                            <i class="fa fa-building me-1" style="color: #3b82f6;"/> 
+                            <span style="color: #475569; font-weight: bold;">كود المبنى: </span>
+                            <field name="building_code" readonly="1" style="color: #0f172a !important; font-weight: 800; background: #e2e8f0; padding: 4px 12px; border-radius: 8px;"/>
+                        </div>
+                    </div>
+
+                    <!-- ============================================== -->
+                    <!-- 🎨 البطاقات الاحترافية للبيانات -->
+                    <!-- ============================================== -->
+                    <div class="row mt-4 mb-4">
+                        <!-- البطاقة الأولى: الموقع والملكية -->
+                        <div class="col-md-6 mb-4">
+                            <div style="background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border: 2px solid #cbd5e1; border-radius: 16px; padding: 25px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); height: 100%;">
+                                <h5 style="color: #0f172a; font-weight: 900; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px;">
+                                    <i class="fa fa-map-marker me-2" style="color: #ef4444;"/> تفاصيل الموقع والملكية
+                                </h5>
+                                
+                                <div class="mb-3">
+                                    <label for="owner_id" class="form-label fw-bold" style="font-size: 13px; color: #475569;">مالك المبنى</label>
+                                    <field name="owner_id" class="form-control w-100 fw-bold" style="border-radius: 8px; background: white; border: 1px solid #94a3b8; padding: 10px; color: #0f172a !important;" options="{'no_create': True, 'no_create_edit': True}"/>
+                                </div>
+                                <div class="mb-0">
+                                    <label for="address" class="form-label fw-bold" style="font-size: 13px; color: #475569;">العنوان الجغرافي</label>
+                                    <field name="address" class="form-control w-100 fw-bold" style="border-radius: 8px; background: white; border: 1px solid #94a3b8; padding: 10px; color: #0f172a !important;"/>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- البطاقة الثانية: المرافق والمواصفات -->
+                        <div class="col-md-6 mb-4">
+                            <div style="background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border: 2px solid #cbd5e1; border-radius: 16px; padding: 25px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); height: 100%;">
+                                <h5 style="color: #0f172a; font-weight: 900; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px;">
+                                    <i class="fa fa-cogs me-2" style="color: #3b82f6;"/> مواصفات ومرافق المبنى
+                                </h5>
+                                
+                                <div class="row g-3 mb-3">
+                                    <div class="col-6">
+                                        <label for="total_floor" class="form-label fw-bold" style="font-size: 13px; color: #475569;">عدد الطوابق</label>
+                                        <field name="total_floor" class="form-control text-center fw-bold w-100" style="border-radius: 8px; background: #eff6ff; border: 2px solid #bfdbfe; padding: 10px; color: #1d4ed8 !important; font-size: 18px;"/>
+                                    </div>
+                                    <div class="col-6">
+                                        <label for="total_units" class="form-label fw-bold" style="font-size: 13px; color: #475569;">إجمالي الوحدات</label>
+                                        <field name="total_units" class="form-control text-center fw-bold w-100" style="border-radius: 8px; background: #f0fdf4; border: 2px solid #bbf7d0; padding: 10px; color: #15803d !important; font-size: 18px;"/>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3">
+                                    <div class="col-6">
+                                        <div class="d-flex align-items-center p-2 rounded shadow-sm" style="background: white; border: 1px solid #cbd5e1;">
+                                            <field name="has_elevator" class="me-2"/>
+                                            <span class="fw-bold" style="font-size: 14px; color: #0f172a;"><i class="fa fa-arrow-circle-up me-1" style="color: #8b5cf6;"></i> مصعد</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="d-flex align-items-center p-2 rounded shadow-sm" style="background: white; border: 1px solid #cbd5e1;">
+                                            <field name="has_parking" class="me-2"/>
+                                            <span class="fw-bold" style="font-size: 14px; color: #0f172a;"><i class="fa fa-car me-1 text-success"></i> مواقف</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- 🏢 تبديل المبنى التجاري -->
+                                <div class="row g-3 mt-2">
+                                    <div class="col-12">
+                                        <div class="d-flex align-items-center p-3 rounded shadow-sm"
+                                             style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 2px solid #f59e0b; border-radius: 10px;">
+                                            <!-- readonly="id" → لو المبنى محفوظ (له id) يصبح القفل مفعّل -->
+                                            <field name="is_commercial" widget="boolean_toggle" class="me-3" readonly="id"/>
+                                            <div class="flex-grow-1">
+                                                <span class="fw-bold d-block" style="font-size: 15px; color: #92400e;">
+                                                    <i class="fa fa-briefcase me-1" style="color: #d97706;"></i> مبنى تجاري
+                                                </span>
+                                                <small style="color: #b45309; font-size: 11px;">
+                                                    عند التفعيل، تُطبَّق ضريبة القيمة المضافة (15%) على جميع دفعات الإيجار
+                                                </small>
+                                                <!-- تنبيه القفل عند الحفظ -->
+                                                <small invisible="not id" class="d-block mt-1 fw-bold" style="color: #6b7280; font-size: 10px;">
+                                                    <i class="fa fa-lock me-1"></i> لا يمكن تعديل هذا الإعداد بعد إنشاء المبنى
+                                                </small>
+                                            </div>
+                                            <!-- بادج التجاري عند التفعيل -->
+                                            <span invisible="not is_commercial" class="ms-auto badge fw-bold px-3 py-2" style="background: #f59e0b; color: white; font-size: 12px; border-radius: 8px;">
+                                                <i class="fa fa-check-circle me-1"></i> تجاري - ضريبة مفعّلة
+                                            </span>
+                                            <!-- بادج السكني -->
+                                            <span invisible="is_commercial" class="ms-auto badge fw-bold px-3 py-2" style="background: #64748b; color: white; font-size: 12px; border-radius: 8px;">
+                                                <i class="fa fa-home me-1"></i> سكني
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- التابات السفلية (المستندات والملاحظات) -->
+                    <notebook>
+                        <page string="ألبوم الصور" icon="fa-picture-o">
+                            <div class="p-3">
+                                <field name="extra_image_ids" widget="many2many_binary" string="رفع صور إضافية"/>
+                            </div>
+                        </page>
+                        <page string="المستندات" icon="fa-file-pdf-o">
+                            <div class="p-3">
+                                <field name="document_ids" widget="many2many_binary" string="إرفاق ملفات المبنى"/>
+                            </div>
+                        </page>
+                        <page string="الملاحظات" icon="fa-pencil-square-o">
+                            <div class="p-3">
+                                <field name="note" placeholder="اكتب ملاحظات هامة عن المبنى هنا..." style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 15px;"/>
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+                
+                <!-- سجل التتبع والمحادثات أسفل الشاشة -->
+                <chatter>
+                    <field name="message_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_follower_ids"/>
+                </chatter>
+            </form>
+        </field>
+    </record>
+
+
+    <record id="view_propert_building_list" model="ir.ui.view">
+        <field name="name">property.building.list</field>
+        <field name="model">property.building</field>
+        <field name="arch" type="xml">
+            <list string="Building">
+                <field name="name"/>
+                <field name="building_code"/>
+                <field name="owner_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_property_building_kanban" model="ir.ui.view">
+        <field name="name">property.building.kanban</field>
+        <field name="model">property.building</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="address"/>
+                <field name="owner_id"/>
+                <field name="total_floor"/>
+                <field name="total_units"/>
+                <field name="rented_units"/>
+                <field name="vacant_units"/>
+                <field name="reserved_units"/>
+                <field name="maintenance_units"/>
+                <field name="image_building"/>
+                <field name="is_commercial"/>
+
+                <templates>
+                    <t t-name="kanban-box">
+                        <!-- التحكم في حجم البطاقة الكلي -->
+                        <div t-attf-class="oe_kanban_global_click o_kanban_record shadow-sm" style="padding: 12px; border-radius: 10px;">
+                            
+                            <!-- القسم العلوي: الصورة + بيانات المبنى بشكل متجانب -->
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="me-3">
+                                    <!-- مسحنا كلاس o_kanban_image المزعج لضمان انضباط الصورة -->
+                                    <field name="image_building" widget="image" class="rounded shadow-sm" options="{'size': [65, 65]}"/>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <strong class="fs-5 text-dark d-block mb-1 text-truncate" style="max-width: 180px;">
+                                        <field name="name"/>
+                                    </strong>
+                                    <div class="text-muted" style="font-size: 0.8rem;">
+                                        <div class="text-truncate mb-1" style="max-width: 180px;"><i class="fa fa-user me-1 text-primary"></i> <field name="owner_id"/></div>
+                                        <div class="text-truncate" style="max-width: 180px;"><i class="fa fa-map-marker me-1 text-danger"></i> <field name="address"/></div>
+                                    </div>
+                                    <!-- بادج المبنى التجاري -->
+                                    <t t-if="record.is_commercial.raw_value">
+                                        <span class="badge mt-1" style="background: #f59e0b; color: white; font-size: 10px; padding: 3px 8px; border-radius: 6px;">
+                                            <i class="fa fa-briefcase me-1"></i> تجاري - VAT
+                                        </span>
+                                    </t>
+                                </div>
+                            </div>
+
+                            
+                            <!-- القسم السفلي: الإحصائيات داخل صندوق ذكي مضغوط (Widget Style) -->
+                            <div class="p-2 bg-light rounded border" style="font-size: 0.8rem;">
+                                <div class="row g-1">
+                                    <!-- السطر الأول -->
+                                    <div class="col-6 mb-1 text-truncate" title="إجمالي الوحدات">
+                                        <i class="fa fa-building text-dark me-1"></i><span class="text-dark">عدد الوحدات: </span>
+                                        <strong class="text-dark"><field name="total_units"/></strong>
+                                    </div>
+                                    <div class="col-6 mb-1 text-truncate" title="الوحدات المتاحة" style="color: #07c24c;">
+                                        <i class="fa fa-unlock me-1"></i><span>شاغرة: </span>
+                                        <strong><field name="vacant_units"/></strong>
+                                    </div>
+                                    
+                                    <!-- السطر الثاني -->
+                                    <div class="col-6 mb-1 text-truncate" title="الوحدات المؤجرة" style="color: #3b82f6;">
+                                        <i class="fa fa-key me-1"></i><span>مؤجرة: </span>
+                                        <strong><field name="rented_units"/></strong>
+                                    </div>
+                                    <div class="col-6 mb-1 text-truncate" title="الوحدات المحجوزة" style="color: #eab308;">
+                                        <i class="fa fa-bookmark me-1"></i><span>محجوزة: </span>
+                                        <strong><field name="reserved_units"/></strong>
+                                    </div>
+                                    
+                                    <!-- السطر الثالث -->
+                                    <div class="col-12 text-truncate" title="الوحدات تحت الصيانة" style="color: #50575ec0;">
+                                        <i class="fa fa-wrench me-1"></i><span>صيانة: </span>
+                                        <strong><field name="maintenance_units"/></strong>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+
+
+
+    <record id="action_property_building" model="ir.actions.act_window">
+        <field name="name">Building</field>
+        <field name="res_model">property.building</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+
+
+
+    <!-- <menuitem id="menu_property_root" name="property Management" sequence="10"/>
+    <menuitem id="menu_property_building" name="Building"
+              parent="menu_property_root" action="action_property_building" sequence="10"/> -->
+</odoo>

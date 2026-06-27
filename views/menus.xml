@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 2. القوائم المباشرة -->
+    <menuitem id="menu_estate_dashboard" 
+              name="لوحة القيادة" 
+              parent="menu_property_root" 
+              action="action_estate_dashboard" 
+              sequence="1"/>
+
+    <menuitem id="menu_property_owners_list" 
+              name="الملاك" 
+              parent="menu_property_root" 
+              action="action_property_owners" 
+              sequence="2"/>
+
+    <menuitem id="menu_property_building_list" 
+              name="المباني" 
+              parent="menu_property_root" 
+              action="action_property_building" 
+              sequence="3"/>
+
+    <menuitem id="menu_property_unit_list" 
+              name="الوحدات" 
+              parent="menu_property_root" 
+              action="action_property_unit" 
+              sequence="4"/>
+
+    <menuitem id="menu_property_renter_list" 
+              name="المستأجرين" 
+              parent="menu_property_root" 
+              action="action_property_renters" 
+              sequence="5"/>
+
+    <menuitem id="menu_property_reserve_list" 
+              name="الحجوزات" 
+              parent="menu_property_root" 
+              action="action_property_reserve" 
+              sequence="6"/>
+
+    <menuitem id="menu_property_contract_list" 
+              name="عقود الايجار" 
+              parent="menu_property_root" 
+              action="action_property_contract" 
+              sequence="7"/>
+
+    <menuitem id="menu_property_owner_statement" 
+              name="مستحقات الملاك" 
+              parent="menu_property_root" 
+              action="action_owner_statement" 
+              sequence="8"/>
+              
+    <!-- <menuitem id="reports_dashboard_client_list" 
+              name="مركز التقارير" 
+              parent="menu_property_root" 
+              action="action_reports_dashboard_client" 
+              sequence="9"/> -->
+</odoo>

@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="mansor_rent.ReportsDashboardTemplate" owl="1">
+        <div class="bi-dashboard-container">
+            <!-- القائمة الجانبية -->
+            <div class="bi-sidebar">
+                <div class="bi-sidebar-header">
+                    <h2><i class="fa fa-pie-chart"></i> مركز التحليل</h2>
+                    <p>ذكاء الأعمال والتقارير المتقدمة</p>
+                </div>
+                <div class="bi-nav">
+                    <button class="bi-nav-item" t-att-class="{'active': state.activeTab === 'contracts'}" t-on-click="() => this.switchTab('contracts')"><i class="fa fa-pencil-square-o"></i> عقود الإيجار</button>
+                    <button class="bi-nav-item" t-att-class="{'active': state.activeTab === 'units'}" t-on-click="() => this.switchTab('units')"><i class="fa fa-home"></i> إشغال الوحدات</button>
+                    <button class="bi-nav-item" t-att-class="{'active': state.activeTab === 'tenants'}" t-on-click="() => this.switchTab('tenants')"><i class="fa fa-users"></i> المستأجرين</button>
+                    <button class="bi-nav-item" t-att-class="{'active': state.activeTab === 'owners'}" t-on-click="() => this.switchTab('owners')"><i class="fa fa-user-secret"></i> كشوفات الملاك</button>
+                    <button class="bi-nav-item" t-att-class="{'active': state.activeTab === 'buildings'}" t-on-click="() => this.switchTab('buildings')"><i class="fa fa-building"></i> إحصائيات المباني</button>
+                    <button class="bi-nav-item" t-att-class="{'active': state.activeTab === 'maintenance'}" t-on-click="() => this.switchTab('maintenance')"><i class="fa fa-wrench"></i> طلبات الصيانة</button>
+                </div>
+                
+                <div class="bi-sidebar-footer">
+                    <button class="btn-exit" t-on-click="exitDashboard"><i class="fa fa-arrow-right"></i> العودة للنظام</button>
+                </div>
+            </div>
+
+            <!-- مساحة العرض الرئيسية -->
+            <div class="bi-main-content">
+                
+                <!-- شريط الفلاتر المتقدمة (يظهر في جميع الشاشات) -->
+                <div class="bi-advanced-filters mb-4">
+                    <div class="filters-grid">
+                        <div class="filter-box">
+                            <label><i class="fa fa-building text-primary"></i> تصفية بالمبنى</label>
+                            <select name="building_id" class="bi-filter-select" t-on-change="onChangeFilter">
+                                <option value="all">جميع المباني</option>
+                                <t t-foreach="state.data?.dropdowns?.buildings || []" t-as="b" t-key="b.id">
+                                    <option t-att-value="b.id" t-att-selected="state.filters.building_id == b.id"><t t-esc="b.name"/></option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="filter-box">
+                            <label><i class="fa fa-home text-success"></i> تصفية بالوحدة</label>
+                            <select name="unit_id" class="bi-filter-select" t-on-change="onChangeFilter">
+                                <option value="all">جميع الوحدات</option>
+                                <t t-foreach="state.data?.dropdowns?.units || []" t-as="u" t-key="u.id">
+                                    <option t-att-value="u.id" t-att-selected="state.filters.unit_id == u.id"><t t-esc="u.name"/></option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="filter-box">
+                            <label><i class="fa fa-users text-info"></i> المستأجرين</label>
+                            <select name="tenant_id" class="bi-filter-select" t-on-change="onChangeFilter">
+                                <option value="all">جميع المستأجرين</option>
+                                <t t-foreach="state.data?.dropdowns?.tenants || []" t-as="t" t-key="t.id">
+                                    <option t-att-value="t.id" t-att-selected="state.filters.tenant_id == t.id"><t t-esc="t.name"/></option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="filter-box">
+                            <label><i class="fa fa-user-secret text-warning"></i> الملاك</label>
+                            <select name="owner_id" class="bi-filter-select" t-on-change="onChangeFilter">
+                                <option value="all">جميع الملاك</option>
+                                <t t-foreach="state.data?.dropdowns?.owners || []" t-as="o" t-key="o.id">
+                                    <option t-att-value="o.id" t-att-selected="state.filters.owner_id == o.id"><t t-esc="o.name"/></option>
+                                </t>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- تبويب العقود -->
+                <t t-if="state.activeTab === 'contracts'">
+                    <div class="bi-header-action">
+                        <h3>التحليل المالي والإداري للعقود</h3>
+                        <button class="btn-print-pdf" t-on-click="printContractsReport"><i class="fa fa-print"></i> طباعة התقرير (PDF)</button>
+                    </div>
+                    <div class="bi-charts-grid">
+                        <div class="bi-chart-card">
+                            <h4>توزيع حالات العقود</h4>
+                            <div class="chart-container"><canvas t-ref="contractsStateChart"></canvas></div>
+                        </div>
+                        <div class="bi-chart-card">
+                            <h4>المؤشرات المالية</h4>
+                            <div class="chart-container"><canvas t-ref="contractsFinancialsChart"></canvas></div>
+                        </div>
+                    </div>
+                </t>
+                
+                <!-- تبويب الوحدات -->
+                <t t-if="state.activeTab === 'units'">
+                    <div class="bi-header-action">
+                        <h3>تحليل إشغال الوحدات العقارية</h3>
+                        <button class="btn-print-pdf" t-on-click="printUnitsReport"><i class="fa fa-print"></i> طباعة التقرير (PDF)</button>
+                    </div>
+                    <div class="bi-charts-grid">
+                        <div class="bi-chart-card">
+                            <h4>نسبة الإشغال العام</h4>
+                            <div class="chart-container"><canvas t-ref="unitsStateChart"></canvas></div>
+                        </div>
+                        <div class="bi-chart-card">
+                            <h4>سجل التأجير (الوحدات الأكثر طلباً)</h4>
+                            <div class="chart-container"><canvas t-ref="unitsHistoryChart"></canvas></div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- تبويب المستأجرين -->
+                <t t-if="state.activeTab === 'tenants'">
+                    <div class="bi-header-action">
+                        <h3>تحليل المستأجرين (نشطين وسابقين)</h3>
+                        <button class="btn-print-pdf" t-on-click="printTenantsReport"><i class="fa fa-print"></i> طباعة التقرير (PDF)</button>
+                    </div>
+                    <div class="bi-charts-grid">
+                        <div class="bi-chart-card">
+                            <h4>توزيع المستأجرين</h4>
+                            <div class="chart-container"><canvas t-ref="tenantsChart"></canvas></div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- تبويب الملاك -->
+                <t t-if="state.activeTab === 'owners'">
+                    <div class="bi-header-action">
+                        <h3>تحليل كشوفات الملاك</h3>
+                        <button class="btn-print-pdf" t-on-click="printOwnersReport"><i class="fa fa-print"></i> طباعة التقرير (PDF)</button>
+                    </div>
+                    <div class="bi-charts-grid">
+                        <div class="bi-chart-card">
+                            <h4>حالة الكشوفات (العدد)</h4>
+                            <div class="chart-container"><canvas t-ref="ownersChart"></canvas></div>
+                        </div>
+                        <div class="bi-chart-card">
+                            <h4>المؤشرات المالية (المبالغ الحقيقية)</h4>
+                            <div class="chart-container"><canvas t-ref="ownersFinancialsChart"></canvas></div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- تبويب المباني -->
+                <t t-if="state.activeTab === 'buildings'">
+                    <div class="bi-header-action">
+                        <h3>توزيع المستأجرين النشطين على المباني</h3>
+                        <button class="btn-print-pdf" t-on-click="printBuildingsReport"><i class="fa fa-print"></i> طباعة التقرير (PDF)</button>
+                    </div>
+                    <div class="bi-charts-grid">
+                        <div class="bi-chart-card">
+                            <h4>إحصائية المستأجرين النشطين</h4>
+                            <div class="chart-container"><canvas t-ref="buildingsChart"></canvas></div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- تبويب الصيانة -->
+                <t t-if="state.activeTab === 'maintenance'">
+                    <div class="bi-header-action">
+                        <h3>طلبات الصيانة والمتابعة</h3>
+                        <button class="btn-print-pdf" t-on-click="printMaintenanceReport"><i class="fa fa-print"></i> طباعة التقرير (PDF)</button>
+                    </div>
+                    <div class="bi-charts-grid">
+                        <div class="bi-chart-card">
+                            <h4>حالات العمل في الصيانة</h4>
+                            <div class="chart-container"><canvas t-ref="maintenanceChart"></canvas></div>
+                        </div>
+                    </div>
+                </t>
+
+
+            </div>
+        </div>
+    </t>
+</templates>

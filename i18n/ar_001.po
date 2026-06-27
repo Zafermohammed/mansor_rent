@@ -1,0 +1,1146 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* mansor_rent
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0-20251008\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2025-11-30 17:47+0000\n"
+"PO-Revision-Date: 2025-11-30 17:47+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__area
+msgid " Area(m²)"
+msgstr "المساحة"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_owner_form
+msgid "&gt;"
+msgstr ""
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_reserve_kanban
+msgid "<span class=\"badge text-bg-danger\">Cancelled</span>"
+msgstr "ملغية"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_reserve_kanban
+msgid "<span class=\"badge text-bg-secondary\">Draft</span>"
+msgstr "مسودة"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_reserve_kanban
+msgid "<span class=\"badge text-bg-success\">Reserved</span>"
+msgstr "محجوز"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_unit_form
+msgid "<span class=\"oe_inline\" style=\"margin-left:8px;\">SAR / Year</span>"
+msgstr "ريال سعودي/ سنة"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_propert_building_form
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_unit_form
+msgid "Account"
+msgstr "حساب"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__message_needaction
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__message_needaction
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__message_needaction
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_contract_form
+msgid "Activate"
+msgstr "تفعيل العقد"
+
+#. module: mansor_rent
+#: model:ir.model.fields.selection,name:mansor_rent.selection__property_contract__state__active
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_contract_search
+msgid "Active"
+msgstr "نشط"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__activity_ids
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__activity_ids
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__activity_ids
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__activity_ids
+msgid "Activities"
+msgstr "اﻻنشطة"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__activity_exception_decoration
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__activity_exception_decoration
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__activity_exception_decoration
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__activity_state
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__activity_state
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__activity_state
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__activity_type_icon
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__activity_type_icon
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__activity_type_icon
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_contract_form
+msgid "Additional notes..."
+msgstr "ملاحظات اضافية"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__address
+msgid "Address"
+msgstr "العنوان"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__message_attachment_count
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__message_attachment_count
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__message_attachment_count
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__message_attachment_count
+msgid "Attachment Count"
+msgstr "مرفقات الحساب"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__attachments
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__attachments
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_renter_form
+msgid "Attachments"
+msgstr "المرفقات"
+
+#. module: mansor_rent
+#: model:ir.model.fields.selection,name:mansor_rent.selection__property_unit__state__available
+msgid "Available"
+msgstr "شاغرة"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__bathroom
+msgid "Bathrooms"
+msgstr "الحمام"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__bed_room
+msgid "BedRooms"
+msgstr "غرف النوم"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__birthdate
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__birthdate
+msgid "Birth Date"
+msgstr "تاريخ الميلاد"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__booking_fees
+msgid "Booking Fees"
+msgstr "رسوم السعي"
+
+#. module: mansor_rent
+#: model:ir.actions.act_window,name:mansor_rent.action_property_building
+#: model:ir.model.fields,field_description:mansor_rent.field_account_bank_statement_line__building_id
+#: model:ir.model.fields,field_description:mansor_rent.field_account_move__building_id
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__building_id
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__building_id
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__building_id
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__building_id
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__building_id
+#: model:ir.ui.menu,name:mansor_rent.menu_property_building
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_propert_building_form
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_propert_building_list
+msgid "Building"
+msgstr "المباني"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__building_code
+msgid "Building Code"
+msgstr ""
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_propert_building_form
+msgid "Building Image"
+msgstr "صورة المبنى"
+
+#. module: mansor_rent
+#: model:ir.model,name:mansor_rent.model_property_building
+msgid "Building Information"
+msgstr "معلومات المبنى"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__name
+msgid "Building Name"
+msgstr "اسم المبنى "
+
+#. module: mansor_rent
+#: model:ir.model.constraint,message:mansor_rent.constraint_property_building_building_code_unique
+msgid "Building code must be unique!"
+msgstr ""
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_owner_form
+msgid "Buildings"
+msgstr "المباني"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_contract_form
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_reserve_form
+msgid "Cancel"
+msgstr "الغاء"
+
+#. module: mansor_rent
+#: model:ir.model.fields.selection,name:mansor_rent.selection__property_contract__state__cancelled
+#: model:ir.model.fields.selection,name:mansor_rent.selection__property_reserve__state__cancelled
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_contract_search
+msgid "Cancelled"
+msgstr "ملغي"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_renter_kanban
+msgid "Code"
+msgstr ""
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_owner_kanban
+msgid "Code:"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__commission
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__commission
+msgid "Commission %"
+msgstr "نسبة العمولة % " 
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__commission_amount
+msgid "Commission Amount"
+msgstr "قيمة العمولة"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_reserve_form
+msgid "Confirm"
+msgstr "تأكيد"
+
+#. module: mansor_rent
+#: model:ir.model,name:mansor_rent.model_res_partner
+msgid "Contact"
+msgstr "جهة الاتصال"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_renter_form
+msgid "Contract"
+msgstr "العقودات"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__is_contract_created
+msgid "Contract Created"
+msgstr "إنشاء عقد"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__name
+msgid "Contract Reference"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__contract_ids
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__contract_ids
+#: model:ir.ui.menu,name:mansor_rent.menu_property_contract_root
+msgid "Contracts"
+msgstr "العقود"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_renter_form
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_reserve_form
+msgid "Create Contract"
+msgstr "انشاء عقد"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_renter_form
+msgid "Create Reservation"
+msgstr "انشاء حجز"
+
+#. module: mansor_rent
+#: model_terms:ir.actions.act_window,help:mansor_rent.action_property_contract
+msgid "Create the first rental contract"
+msgstr "إنشاء عقد الإيجار الاول"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__create_uid
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__create_uid
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__create_uid
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__create_uid
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit_type__create_uid
+msgid "Created by"
+msgstr "انشئ بواسطة"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__create_date
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__create_date
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__create_date
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__create_date
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit_type__create_date
+msgid "Created on"
+msgstr "تم انشاؤه في"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__tenant_id
+msgid "Current Tenant"
+msgstr "المستأجر الحالي"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__display_name
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__display_name
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__display_name
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__display_name
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit_type__display_name
+msgid "Display Name"
+msgstr "اسم العرض"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__document_attache
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_propert_building_form
+msgid "Documents"
+msgstr "المستندات"
+
+#. module: mansor_rent
+#: model:ir.model.fields.selection,name:mansor_rent.selection__property_contract__state__draft
+#: model:ir.model.fields.selection,name:mansor_rent.selection__property_reserve__state__draft
+msgid "Draft"
+msgstr "مسودة"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__electricity_meter
+msgid "Electricity Meter"
+msgstr "رقم عداد الكهرباء"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__end_date
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__end_date
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__end_date
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__end_date
+msgid "End Date"
+msgstr "تاريخ الانتهاء"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_contract_form
+msgid "Expire"
+msgstr "انتهاء الصلاحية"
+
+#. module: mansor_rent
+#: model:ir.model.fields.selection,name:mansor_rent.selection__property_contract__state__expired
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_contract_search
+msgid "Expired"
+msgstr "منتهي الصﻻحية"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_propert_building_form
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_unit_form
+msgid "Facilities"
+msgstr "المرافق"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__floor
+msgid "Floor Number"
+msgstr "رقم الطابق"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__message_follower_ids
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__message_follower_ids
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__message_follower_ids
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__message_follower_ids
+msgid "Followers"
+msgstr "المتابعون"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__message_partner_ids
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__message_partner_ids
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__message_partner_ids
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__message_partner_ids
+msgid "Followers (Partners)"
+msgstr "المتابعون (الشركاء)"
+
+#. module: mansor_rent
+#: model:ir.model.fields,help:mansor_rent.field_property_building__activity_type_icon
+#: model:ir.model.fields,help:mansor_rent.field_property_contract__activity_type_icon
+#: model:ir.model.fields,help:mansor_rent.field_property_reserve__activity_type_icon
+#: model:ir.model.fields,help:mansor_rent.field_property_unit__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_contract_search
+msgid "Group By"
+msgstr "تجميع حسب"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__hall
+msgid "Halls"
+msgstr "الصالة"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__has_ac
+msgid "Has Air Conditioner"
+msgstr "يوجد تكيف"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__has_elevator
+msgid "Has Elevator"
+msgstr "يوجد مصعد"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__has_kitchen
+msgid "Has Kitchen"
+msgstr "يوجد مطبخ"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__has_message
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__has_message
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__has_message
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__has_message
+msgid "Has Message"
+msgstr "لديه رسالة"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__has_parking
+msgid "Has Parking"
+msgstr "يوجد موقف سيارات"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__id
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__id
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__id
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__id
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit_type__id
+msgid "ID"
+msgstr "بطاقة تعريف"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__id_number
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__id_number
+msgid "ID Number"
+msgstr "رقم الهوية"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__activity_exception_icon
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__activity_exception_icon
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__activity_exception_icon
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,help:mansor_rent.field_property_building__activity_exception_icon
+#: model:ir.model.fields,help:mansor_rent.field_property_contract__activity_exception_icon
+#: model:ir.model.fields,help:mansor_rent.field_property_reserve__activity_exception_icon
+#: model:ir.model.fields,help:mansor_rent.field_property_unit__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,help:mansor_rent.field_property_building__message_needaction
+#: model:ir.model.fields,help:mansor_rent.field_property_contract__message_needaction
+#: model:ir.model.fields,help:mansor_rent.field_property_reserve__message_needaction
+#: model:ir.model.fields,help:mansor_rent.field_property_unit__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,help:mansor_rent.field_property_building__message_has_error
+#: model:ir.model.fields,help:mansor_rent.field_property_building__message_has_sms_error
+#: model:ir.model.fields,help:mansor_rent.field_property_contract__message_has_error
+#: model:ir.model.fields,help:mansor_rent.field_property_contract__message_has_sms_error
+#: model:ir.model.fields,help:mansor_rent.field_property_reserve__message_has_error
+#: model:ir.model.fields,help:mansor_rent.field_property_reserve__message_has_sms_error
+#: model:ir.model.fields,help:mansor_rent.field_property_unit__message_has_error
+#: model:ir.model.fields,help:mansor_rent.field_property_unit__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__image_building
+msgid "Image Building"
+msgstr "صورة المبنى"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__include_water
+msgid "Included Water"
+msgstr "شامل المياه"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_account_bank_statement_line__installment_no
+#: model:ir.model.fields,field_description:mansor_rent.field_account_move__installment_no
+msgid "Installment No"
+msgstr "الدفعة رقم"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__insurance_amount
+msgid "Insurance Amount"
+msgstr "قيمة التأمين"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__insurance_commission
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__insurance_commission
+msgid "Insurance Commission"
+msgstr "عمولة على التأمين"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__invoice_id
+msgid "Invoice"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields.selection,name:mansor_rent.selection__property_contract__state__invoiced
+msgid "Invoiced"
+msgstr "مفوتر"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__invoice_ids
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_contract_form
+msgid "Invoices"
+msgstr "فواتير"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__move_count
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__move_count
+msgid "Invoices Count"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__message_is_follower
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__message_is_follower
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__message_is_follower
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__message_is_follower
+msgid "Is Follower"
+msgstr "هل هو تابع"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__is_owner
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__is_owner
+msgid "Is Property Owner"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__is_tenant
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__is_tenant
+msgid "Is Property Tenant"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__commercial_unit
+msgid "Is commercial Unit?"
+msgstr "وحدة تجارية"
+
+#. module: mansor_rent
+#: model:ir.model,name:mansor_rent.model_account_move
+msgid "Journal Entry"
+msgstr "قيد اليومية"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__write_uid
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__write_uid
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__write_uid
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__write_uid
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit_type__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__write_date
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__write_date
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__write_date
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__write_date
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit_type__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,help:mansor_rent.field_account_bank_statement_line__contract_id
+#: model:ir.model.fields,help:mansor_rent.field_account_move__contract_id
+msgid "Linked contract (if this invoice comes from a contract)."
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__message_has_error
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__message_has_error
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__message_has_error
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__message_ids
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__message_ids
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__message_ids
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__message_ids
+msgid "Messages"
+msgstr "الرسائل"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__my_activity_date_deadline
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__my_activity_date_deadline
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__my_activity_date_deadline
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr "الموعد النهائي لنشاطي"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__nationality
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__nationality
+msgid "Nationality"
+msgstr "الجنسية"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__net_rent
+msgid "Net Rent"
+msgstr "صافي الإيجار"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__activity_date_deadline
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__activity_date_deadline
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__activity_date_deadline
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr "الموعد النهائي للنشاط التالي"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__activity_summary
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__activity_summary
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__activity_summary
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__activity_summary
+msgid "Next Activity Summary"
+msgstr "ملخص النشاط التالي"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__activity_type_id
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__activity_type_id
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__activity_type_id
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__activity_type_id
+msgid "Next Activity Type"
+msgstr "نوع النشاط التالي"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__note
+msgid "Note"
+msgstr "ملاحظة"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__note
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__notes
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__notes
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_propert_building_form
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_contract_form
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_reserve_form
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_unit_form
+msgid "Notes"
+msgstr "ملاحظات"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__message_needaction_counter
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__message_needaction_counter
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__message_needaction_counter
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__number_of_amount
+msgid "Number of Installments"
+msgstr "عدد الدفعات"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__message_has_error_counter
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__message_has_error_counter
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__message_has_error_counter
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,help:mansor_rent.field_property_building__message_needaction_counter
+#: model:ir.model.fields,help:mansor_rent.field_property_contract__message_needaction_counter
+#: model:ir.model.fields,help:mansor_rent.field_property_reserve__message_needaction_counter
+#: model:ir.model.fields,help:mansor_rent.field_property_unit__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,help:mansor_rent.field_property_building__message_has_error_counter
+#: model:ir.model.fields,help:mansor_rent.field_property_contract__message_has_error_counter
+#: model:ir.model.fields,help:mansor_rent.field_property_reserve__message_has_error_counter
+#: model:ir.model.fields,help:mansor_rent.field_property_unit__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__is_occupied
+msgid "Occupied"
+msgstr "مشغول"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__building_ids
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__building_ids
+msgid "Owned Buildings"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_account_bank_statement_line__owner_id
+#: model:ir.model.fields,field_description:mansor_rent.field_account_move__owner_id
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__owner_id
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__owner_id
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__owner_id
+#: model:ir.model.fields.selection,name:mansor_rent.selection__res_partner__partner_type__owner
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_contract_search
+msgid "Owner"
+msgstr "المالك"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__owner_bill_ids
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_contract_form
+msgid "Owner Bills"
+msgstr "فواتير المالك"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__owner_code
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__owner_code
+msgid "Owner Code"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__owner_net_income
+msgid "Owner Net Income"
+msgstr "صافي دخل المالك"
+
+#. module: mansor_rent
+#: model:ir.actions.act_window,name:mansor_rent.action_property_owners
+#: model:ir.ui.menu,name:mansor_rent.menu_property_owner
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_owner_list
+msgid "Owners"
+msgstr "الملاك"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__partner_type
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__partner_type
+msgid "Partner Type"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model,name:mansor_rent.model_account_payment
+msgid "Payments"
+msgstr "الدفعات"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_account_bank_statement_line__period_from
+#: model:ir.model.fields,field_description:mansor_rent.field_account_move__period_from
+msgid "Period From"
+msgstr "من تاريخ "
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_account_bank_statement_line__period_to
+#: model:ir.model.fields,field_description:mansor_rent.field_account_move__period_to
+msgid "Period To"
+msgstr "الي تاريخ"
+
+#. module: mansor_rent
+#: model:ir.ui.menu,name:mansor_rent.menu_property_root
+msgid "Property Management"
+msgstr "إدارة الأملاك"
+
+#. module: mansor_rent
+#: model:ir.model,name:mansor_rent.model_property_contract
+msgid "Property Rental Contract"
+msgstr "عقد ايجار عقار"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_reserve_form
+msgid "Property Reservation"
+msgstr "حجز العقار"
+
+#. module: mansor_rent
+#: model:ir.model,name:mansor_rent.model_property_reserve
+msgid "Property Reserve"
+msgstr "العقار محجوز"
+
+#. module: mansor_rent
+#: model:ir.model,name:mansor_rent.model_property_unit_type
+msgid "Property Unit Type"
+msgstr "نوع العقار"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_account_bank_statement_line__contract_id
+#: model:ir.model.fields,field_description:mansor_rent.field_account_move__contract_id
+msgid "Related Contract"
+msgstr "العقد ذو الصلة"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_account_bank_statement_line__payment_id
+#: model:ir.model.fields,field_description:mansor_rent.field_account_move__payment_id
+msgid "Related Payment"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__rent_amount
+msgid "Rent Amount"
+msgstr "قيمة الإيجار"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__rent_price
+msgid "Rent Price"
+msgstr "سعر الإيجار"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_contract_form
+msgid "Rental Contract"
+msgstr "عقد الإيجار"
+
+#. module: mansor_rent
+#: model:ir.actions.act_window,name:mansor_rent.action_property_contract
+#: model:ir.ui.menu,name:mansor_rent.menu_property_contract
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_contract_list
+msgid "Rental Contracts"
+msgstr "عقود الإيجار"
+
+#. module: mansor_rent
+#: model:ir.model.fields.selection,name:mansor_rent.selection__property_unit__state__rented
+msgid "Rented"
+msgstr "مؤجر"
+
+#. module: mansor_rent
+#: model:ir.actions.act_window,name:mansor_rent.action_property_reserve
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__reservation_ids
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__reservation_ids
+#: model:ir.ui.menu,name:mansor_rent.menu_property_reserve
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_renter_form
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_reserve_list
+msgid "Reservations"
+msgstr "الحجوزات"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__name
+msgid "Reserve Reference"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields.selection,name:mansor_rent.selection__property_reserve__state__reserved
+#: model:ir.model.fields.selection,name:mansor_rent.selection__property_unit__state__reserved
+msgid "Reserved"
+msgstr "محجوز"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_reserve_form
+msgid "Reset to Draft"
+msgstr "إعادة التعين الي مسودة"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__activity_user_id
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__activity_user_id
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__activity_user_id
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__activity_user_id
+msgid "Responsible User"
+msgstr "المستخدم المسئول"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__message_has_sms_error
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__message_has_sms_error
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__message_has_sms_error
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__saloon
+msgid "Saloons"
+msgstr "مجلس"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_contract_search
+msgid "Search Contracts"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__show_activate_btn
+msgid "Show Activate Btn"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__show_cancel_btn
+msgid "Show Cancel Btn"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__show_expire_btn
+msgid "Show Expire Btn"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__start_date
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__start_date
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__start_date
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__start_date
+msgid "Start Date"
+msgstr "التاريخ"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_contract_search
+msgid "State"
+msgstr "الحالة"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__state_color
+msgid "State Color"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__state
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__state
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__state
+msgid "Status"
+msgstr "حالة"
+
+#. module: mansor_rent
+#: model:ir.model.fields,help:mansor_rent.field_property_building__activity_state
+#: model:ir.model.fields,help:mansor_rent.field_property_contract__activity_state
+#: model:ir.model.fields,help:mansor_rent.field_property_reserve__activity_state
+#: model:ir.model.fields,help:mansor_rent.field_property_unit__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_account_bank_statement_line__tenant_id
+#: model:ir.model.fields,field_description:mansor_rent.field_account_move__tenant_id
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__tenant_id
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__tenant_id
+#: model:ir.model.fields.selection,name:mansor_rent.selection__res_partner__partner_type__tenant
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_contract_search
+msgid "Tenant"
+msgstr "المستأجر"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__tenant_code
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__tenant_code
+msgid "Tenant Code"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.actions.act_window,name:mansor_rent.action_property_renters
+#: model:ir.ui.menu,name:mansor_rent.menu_property_tenant
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_renter_list
+msgid "Tenants"
+msgstr "المستأجرين"
+
+#. module: mansor_rent
+#: model:ir.model.constraint,message:mansor_rent.constraint_property_unit_unique_code
+msgid "The Unit Code must be unique!"
+msgstr ""
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_contract_form
+msgid "Total"
+msgstr "مجموع"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__total_buildings
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__total_buildings
+msgid "Total Buildings"
+msgstr "عدد المباني"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_owner_kanban
+msgid "Total Buildings:"
+msgstr "عدد المباني:"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__total_contracts
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__total_contracts
+msgid "Total Contracts"
+msgstr "عدد العقودات"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__total_floor
+msgid "Total Floor"
+msgstr "عدد الطوابق"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_building_kanban
+msgid "Total Floors:"
+msgstr "عدد الطوابق:"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__total_units
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__total_units
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__total_units
+msgid "Total Units"
+msgstr "عدد الوحدات"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_building_kanban
+msgid "Total Units:"
+msgstr "عدد الوحدات:"
+
+#. module: mansor_rent
+#: model:ir.model.fields,help:mansor_rent.field_property_building__activity_exception_decoration
+#: model:ir.model.fields,help:mansor_rent.field_property_contract__activity_exception_decoration
+#: model:ir.model.fields,help:mansor_rent.field_property_reserve__activity_exception_decoration
+#: model:ir.model.fields,help:mansor_rent.field_property_unit__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields.selection,name:mansor_rent.selection__property_unit__state__maintenance
+msgid "Under Maintenance"
+msgstr "تحت الصيانة"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_account_bank_statement_line__unit_id
+#: model:ir.model.fields,field_description:mansor_rent.field_account_move__unit_id
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__unit_id
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__unit_id
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__unit_id
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__unit_id
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_unit_form
+msgid "Unit"
+msgstr "وحدة"
+
+#. module: mansor_rent
+#: model:ir.model,name:mansor_rent.model_property_unit
+msgid "Unit Building"
+msgstr "وحدة المبنى"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__unit_code
+msgid "Unit Code"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__name
+msgid "Unit Name"
+msgstr "اسم الوحدة"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__sequence_number
+msgid "Unit Serial"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__unit_type_id
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit_type__name
+msgid "Unit Type"
+msgstr "نوع الوحدة"
+
+#. module: mansor_rent
+#: model:ir.actions.act_window,name:mansor_rent.action_property_unit
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__unit_ids
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__unit_ids
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__unit_ids
+#: model:ir.ui.menu,name:mansor_rent.menu_property_unit
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_propert_building_form
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_owner_form
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_unit_list
+msgid "Units"
+msgstr "الوحدات"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__vat_amount
+msgid "VAT Amount"
+msgstr "قيمة الضريبة"
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_propert_building_form
+msgid "View Units"
+msgstr "عرض الوحدات"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__water_amount
+msgid "Water Amount"
+msgstr "قيمة المياه"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_res_partner__water_commission
+#: model:ir.model.fields,field_description:mansor_rent.field_res_users__water_commission
+msgid "Water Commission"
+msgstr "عمولة على المياه"
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__website_message_ids
+#: model:ir.model.fields,field_description:mansor_rent.field_property_contract__website_message_ids
+#: model:ir.model.fields,field_description:mansor_rent.field_property_reserve__website_message_ids
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,help:mansor_rent.field_property_building__website_message_ids
+#: model:ir.model.fields,help:mansor_rent.field_property_contract__website_message_ids
+#: model:ir.model.fields,help:mansor_rent.field_property_reserve__website_message_ids
+#: model:ir.model.fields,help:mansor_rent.field_property_unit__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: mansor_rent
+#: model_terms:ir.ui.view,arch_db:mansor_rent.view_property_renter_kanban
+msgid "contracts"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__custom_accounting
+msgid "تخصيص حسابات لهذه الوحدة"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__income_account_id
+msgid "حساب الدخل"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__income_account_id
+msgid "حساب الدخل (اختياري)"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__vat_account_id
+msgid "حساب الضريبة"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__vat_account_id
+msgid "حساب الضريبة (اختياري)"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__expense_account_id
+msgid "حساب المصروف"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__expense_account_id
+msgid "حساب المصروف (اختياري)"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_building__owner_payable_account_id
+msgid "حساب مستحقات المالك"
+msgstr ""
+
+#. module: mansor_rent
+#: model:ir.model.fields,field_description:mansor_rent.field_property_unit__owner_payable_account_id
+msgid "حساب مستحقات المالك (اختياري)"
+msgstr ""

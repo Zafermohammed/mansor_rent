@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    
+    <!-- تسلسل آلي مخصص لأرقام الحجوزات -->
+    <record id="seq_property_reserve" model="ir.sequence">
+        <field name="name">Property Reservation</field>
+        <field name="code">property.reserve</field> <!-- هذا الكود مربوط بملف البايثون -->
+        <field name="prefix">RES/%(year)s/%(month)s/</field> <!-- البادئة: مثل RES/2026/04/ -->
+        <field name="padding">4</field> <!-- عدد الأصفار، أي سيبدأ من 0001 -->
+        <field name="company_id" eval="False"/>
+    </record>
+
+</odoo>

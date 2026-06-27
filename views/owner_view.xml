@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ============================================== -->
+    <!-- 1. الأكشنز الذكية -->
+    <!-- ============================================== -->
+    <record id="action_property_owner_statement_fixed" model="ir.actions.act_window">
+        <field name="name">كشوفات المالك</field>
+        <field name="res_model">property.owner.statement</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('owner_id', '=', active_id)]</field>
+        <field name="context">{'default_owner_id': active_id}</field>
+    </record>
+
+    <!-- ============================================== -->
+    <!-- 2. 🎨 الشاشة الرئيسية للمالك (High Contrast) -->
+    <!-- ============================================== -->
+    <record id="view_property_owner_form" model="ir.ui.view">
+        <field name="name">res.partner.owner.form</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='company_type']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='parent_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- الأزرار الذكية -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_buildings" type="object" class="oe_stat_button" icon="fa-building" invisible="partner_type !='owner'">
+                    <field string="المباني" name="total_buildings" widget="statinfo"/>
+                </button>
+                <button name="action_view_units" type="object" class="oe_stat_button" icon="fa-home" invisible="partner_type !='owner'">
+                    <field string="الوحدات" name="total_units" widget="statinfo"/>
+                </button>
+                <button name="%(action_property_owner_statement_fixed)d" type="action" class="oe_stat_button" icon="fa-file-invoice-dollar" invisible="partner_type != 'owner'">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text" style="color: #000000; font-weight: bold;">كشوفات المالك</span>
+                    </div>
+                </button>
+                <button name="%(mansor_rent.action_owner_ledger_wizard)d" type="action" class="oe_stat_button" icon="fa-book" invisible="partner_type != 'owner'" context="{'default_owner_id': id}">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text" style="color: #000000; font-weight: bold;">كشف الحساب</span>
+                    </div>
+                </button>
+            </xpath>
+
+            <!-- إخفاء أزرار المبيعات والفواتير (في حال كانت مسجلة) -->
+            <xpath expr="//button[@name='action_view_partner_invoices']" position="attributes">
+                <attribute name="invisible">partner_type == 'owner'</attribute>
+            </xpath>
+
+            <!-- العنوان بالأسود الفاحم -->
+            <xpath expr="//div[hasclass('oe_title')]" position="attributes">
+                <attribute name="invisible">partner_type == 'owner'</attribute>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <div class="oe_title mb-3 mt-1" invisible="partner_type != 'owner'">
+                    <label for="name" class="oe_edit_only fw-bold" style="color: #000000;" string="اسم المالك"/>
+                    <h1 style="color: #000000; font-weight: 900; font-size: 28px;">
+                        <field name="name" placeholder="أدخل اسم المالك هنا..." required="1" style="color: #000000 !important;"/>
+                    </h1>
+                    <div style="font-size: 14px; margin-top: 5px;">
+                        <i class="fa fa-id-badge me-1" style="color: #000000;"/> 
+                        <span style="color: #000000; font-weight: bold;">كود المالك: </span>
+                        <field name="owner_code" readonly="1" style="color: #000000 !important; font-weight: bold;"/>
+                    </div>
+                </div>
+            </xpath>
+
+            <!-- المستطيلات والبيانات (مع خط أسود عريض وألوان واضحة) -->
+            <xpath expr="//sheet/group" position="attributes">
+                <attribute name="invisible">partner_type == 'owner'</attribute>
+            </xpath>
+            <xpath expr="//sheet/group" position="after">
+                <div class="row mt-4 mb-4" invisible="partner_type != 'owner'">
+                    
+                    <div class="col-md-6 mb-4">
+                        <div style="background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border: 2px solid #cbd5e1; border-radius: 16px; padding: 25px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); height: 100%;">
+                            <h5 style="color: #000000; font-weight: 900; margin-bottom: 20px; border-bottom: 2px solid #cbd5e1; padding-bottom: 12px;">
+                                <i class="fa fa-address-card-o me-2" style="color: #3b82f6;"/> بيانات الاتصال (للزكاة)
+                            </h5>
+                            
+                            <div class="mb-3">
+                                <label for="street" class="form-label fw-bold" style="font-size: 13px; color: #000000;">العنوان الوطني</label>
+                                <field name="street" class="form-control w-100 fw-bold mb-2" style="border-radius: 8px; border: 1px solid #94a3b8; padding: 8px; background: white; color: #000000 !important;" placeholder="الشارع..."/>
+                                <field name="street2" class="form-control w-100 fw-bold mb-2" style="border-radius: 8px; border: 1px solid #94a3b8; padding: 8px; background: white; color: #000000 !important;" placeholder="الشارع 2..."/>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <field name="city" class="form-control w-100 fw-bold" style="border-radius: 8px; border: 1px solid #94a3b8; padding: 8px; background: white; color: #000000 !important;" placeholder="المدينة"/>
+                                    </div>
+                                    <div class="col-6">
+                                        <field name="state_id" class="form-control w-100 fw-bold" style="border-radius: 8px; border: 1px solid #94a3b8; padding: 8px; background: white; color: #000000 !important;" placeholder="المنطقة"/>
+                                    </div>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-4">
+                                        <field name="zip" class="form-control w-100 fw-bold" style="border-radius: 8px; border: 1px solid #94a3b8; padding: 8px; background: white; color: #000000 !important;" placeholder="الرمز البريدي"/>
+                                    </div>
+                                    <div class="col-8">
+                                        <field name="country_id" class="form-control w-100 fw-bold" style="border-radius: 8px; border: 1px solid #94a3b8; padding: 8px; background: white; color: #000000 !important;" placeholder="الدولة"/>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr style="border-top: 1px dashed #94a3b8; margin: 20px 0;"/>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="phone" class="form-label fw-bold" style="font-size: 13px; color: #000000;">رقم الهاتف</label>
+                                    <field name="phone" class="form-control w-100 fw-bold" style="border-radius: 8px; border: 1px solid #94a3b8; padding: 8px; background: white; color: #000000 !important;"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="mobile" class="form-label fw-bold" style="font-size: 13px; color: #000000;">الجوال</label>
+                                    <field name="mobile" class="form-control w-100 fw-bold" style="border-radius: 8px; border: 1px solid #94a3b8; padding: 8px; background: white; color: #000000 !important;"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="email" class="form-label fw-bold" style="font-size: 13px; color: #000000;">البريد الإلكتروني</label>
+                                    <field name="email" class="form-control w-100 fw-bold" style="border-radius: 8px; border: 1px solid #94a3b8; padding: 8px; background: white; color: #000000 !important;"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="vat" class="form-label fw-bold" style="font-size: 13px; color: #000000;">الرقم الضريبي (VAT)</label>
+                                    <field name="vat" class="form-control w-100 fw-bold" style="border-radius: 8px; border: 1px solid #94a3b8; padding: 8px; background: white; color: #000000 !important;"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 mb-4">
+                        <div style="background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border: 2px solid #cbd5e1; border-radius: 16px; padding: 25px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); height: 100%;">
+                            <h5 style="color: #000000; font-weight: 900; margin-bottom: 20px; border-bottom: 2px solid #cbd5e1; padding-bottom: 12px;">
+                                <i class="fa fa-id-card-o me-2" style="color: #f97316;"/> البيانات الرسمية والعمولات
+                            </h5>
+                            
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="id_number" class="form-label fw-bold" style="font-size: 13px; color: #000000;">رقم الهوية</label>
+                                    <field name="id_number"  required="1" class="form-control w-100 text-center fw-bold" style="border-radius: 8px; background: white; border: 1px solid #94a3b8; padding: 8px; color: #000000 !important;"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="nationality" class="form-label fw-bold" style="font-size: 13px; color: #000000;">الجنسية</label>
+                                    <field name="nationality" required="1" class="form-control w-100 text-center fw-bold" style="border-radius: 8px; background: white; border: 1px solid #94a3b8; padding: 8px; color: #000000 !important;"/>
+                                </div>
+                            </div>
+                            
+                            <hr style="border-top: 1px dashed #94a3b8; margin: 20px 0;"/>
+
+                            <!-- تم الإبقاء على عمولة الإدارة فقط -->
+                            <div class="mb-0">
+                                <label for="commission" class="form-label fw-bold" style="font-size: 13px; color: #000000;">عمولة الإدارة (%)</label>
+                                <field name="commission" widget="percent" required="1" class="form-control w-100 text-center fw-bold" style="border-radius: 8px; background: #fffbeb; border: 2px solid #fde68a; padding: 12px; font-size: 18px; color: #000000 !important;"/>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </xpath>
+
+            <!-- إخفاء التابات القديمة وإضافة الجديدة -->
+            <xpath expr="//page[@name='contact_addresses']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='sales_purchases']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            
+            <!-- 4. إضافة تاب المرفقات فقط للمالك وإلغاء المباني/الوحدات -->
+            <xpath expr="//page[@name='accounting']" position="before">
+                <page string="المرفقات (Attachments)" invisible="partner_type != 'owner'">
+                    <field name="attachments"/>
+                </page>
+            </xpath>
+
+
+        </field>
+    </record>
+
+    <!-- ============================================== -->
+    <!-- 3. كانبان وقائمة المالكين -->
+    <!-- ============================================== -->
+    <record id="view_property_owner_kanban" model="ir.ui.view">
+        <field name="name">res.partner.owner.kanban</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <kanban>
+                <field name="name"/>
+                <field name="owner_code"/>
+                <field name="phone"/>
+                <field name="total_buildings"/>
+                <field name="commission"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click" style="border-radius: 16px; padding: 15px; background: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+                            <div class="row align-items-center mb-2">
+                                <div class="col-8">
+                                    <strong style="font-size: 18px; color: #000000; font-weight: 800;">
+                                        <field name="name"/>
+                                    </strong>
+                                </div>
+                                <div class="col-4 text-end">
+                                    <span class="badge" style="background-color: #3b82f6; font-size: 12px; border-radius: 8px; color: white;">
+                                        <field name="owner_code"/>
+                                    </span>
+                                </div>
+                            </div>
+                            <hr style="margin: 10px 0; border-top: 1px dashed #cbd5e1;"/>
+                            <div class="row mt-2">
+                                <div class="col-12 mb-1" style="color: #000000; font-weight: bold;">
+                                    <i class="fa fa-phone me-2" style="color: #10b981;"/> <field name="phone" placeholder="لا يوجد هاتف"/>
+                                </div>
+                                <div class="col-12 mb-1" style="color: #000000; font-weight: bold;">
+                                    <i class="fa fa-building me-2" style="color: #f59e0b;"/> <strong><field name="total_buildings"/></strong> مباني مملوكة
+                                </div>
+                                <div class="col-12" style="color: #000000; font-weight: bold;">
+                                    <i class="fa fa-percent me-2" style="color: #8b5cf6;"/> عمولة: <strong><field name="commission" widget="percent"/></strong>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_property_owner_list" model="ir.ui.view">
+        <field name="name">res.partner.owner.list</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Owners">
+                <field name="owner_code"/>
+                <field name="name"/>
+                <field name="phone"/>
+                <field name="nationality"/>
+                <field name="commission"/>
+                <field name="total_buildings"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_property_owners" model="ir.actions.act_window">
+        <field name="name">Owners</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_id" ref="view_property_owner_kanban"/>
+        <field name="domain">[('partner_type', '=', 'owner')]</field>
+        <field name="context">{'default_partner_type': 'owner'}</field>
+    </record>
+
+    <!-- <menuitem id="menu_property_root" name="Property Management" sequence="1"/>
+    <menuitem id="menu_property_owner" name="Owners" parent="menu_property_root" action="action_property_owners" sequence="40"/> -->
+
+</odoo>

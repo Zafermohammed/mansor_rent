@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================== العقود ================== -->
+    <record id="view_property_contract_form" model="ir.ui.view">
+        <field name="name">property.contract.form</field>
+        <field name="model">property.contract</field>
+        <field name="arch" type="xml">
+            <form string="Rental Contract" class="o_form_editable" readonly="state == 'cancelled'">
+                <header>
+                    <button name="%(mansor_rent.action_report_property_contract)d" 
+                            string="طباعة العقد" 
+                            type="action" 
+                            class="btn-info fw-bold text-white" 
+                            icon="fa-print"
+                            invisible="state in ('draft', 'cancelled')"/>
+                    <button name="action_activate_contract" string="تفعيل العقد" type="object" class="btn-success fw-bold text-white" icon="fa-check-circle" invisible="state in ('active', 'cancelled')"/>
+                    <button name="action_cancel" string="إلغاء العقد" type="object" class="btn-danger fw-bold text-white" icon="fa-times-circle" invisible="not show_cancel_btn"/>
+                    
+                    <!-- زر التجديد -->
+                    <button name="action_renew_contract" string="تجديد العقد" type="object" class="btn-primary rounded fw-bold" icon="fa-refresh" invisible="state not in ('expired')"/>
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,expired,cancelled"/>
+                </header>
+
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="reserve_id" invisible="1"/>
+                    <!-- الأزرار الذكية العلوية -->
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_tenant_invoices" type="object" class="oe_stat_button" icon="fa-file-text" invisible="state == 'draft'">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">فواتير المستأجر</span>
+                            </div>
+                        </button>
+                        <button name="action_view_owner_invoices" type="object" class="oe_stat_button" icon="fa-percent" invisible="state == 'draft'">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">فواتير الضرائب</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- رسالة التنبيه لاقتراب الانتهاء -->
+                    <field name="is_expiring_soon" invisible="1"/>
+                    <div class="alert alert-warning text-center fw-bold" role="alert" invisible="not is_expiring_soon or state != 'active'">
+                          ⚠️ هذا العقد قارب على الانتهاء (تبقى 30 يوماً أو أقل). يرجى التنسيق مع المستأجر لتجديده!
+                    </div>
+
+                    <!-- الترويسة الرئيسية الأنيقة -->
+                    <div class="oe_title mb-4 mt-2">
+                        <label for="name" class="oe_edit_only fw-bold" style="color: #64748b;" string="رقم العقد الإيجاري"/>
+                        <h1 style="color: #0f172a; font-weight: 900; font-size: 32px;">
+                            <field name="name" readonly="1" style="color: #0f172a !important;"/>
+                        </h1>
+                        <div style="font-size: 15px; margin-top: 8px;">
+                            <i class="fa fa-file-signature me-1" style="color: #10b981;"/> 
+                            <span style="color: #475569; font-weight: bold;">تصنيف الوثيقة: </span>
+                            <span class="badge" style="background: #e2e8f0; color: #0f172a; font-size: 14px; padding: 5px 10px; border-radius: 8px;">عقد إيجار</span>
+                            
+                            <!-- 💡 إضافة احترافية: إظهار أن العقد مُجدد من عقد سابق بلمسة تصميمية متناسقة -->
+                            <span invisible="not previous_contract_id" class="ms-3 badge" style="background: #fef08a; color: #854d0e; font-size: 14px; padding: 5px 10px; border-radius: 8px;">
+                                <i class="fa fa-history me-1"/> مجدد من: <field name="previous_contract_id" readonly="1" class="fw-bold oe_inline" options="{'no_open': True}"/>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- ============================================== -->
+                    <!-- 🎨 البطاقات الاحترافية للبيانات -->
+                    <!-- ============================================== -->
+                    <div class="row mt-4 mb-4">
+                        <!-- البطاقة الأولى: الأطراف والموقع -->
+                        <div class="col-md-6 mb-4">
+                            <div style="background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border: 2px solid #cbd5e1; border-radius: 16px; padding: 25px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); height: 100%;">
+                                <h5 style="color: #0f172a; font-weight: 900; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px;">
+                                    <i class="fa fa-handshake-o me-2" style="color: #3b82f6;"/> أطراف العقد وموقعه
+                                </h5>
+                                
+                                <div class="mb-3">
+                                    <label for="tenant_id" class="form-label fw-bold" style="font-size: 13px; color: #475569;">المستأجر</label>
+                                    <field name="tenant_id" class="form-control w-100 fw-bold" style="border-radius: 8px; background: white; border: 1px solid #94a3b8; padding: 10px; color: #0f172a !important;" required="1" readonly="state in ('active', 'cancelled')" options="{'no_create': True, 'no_create_edit': True}"/>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="owner_id" class="form-label fw-bold" style="font-size: 13px; color: #475569;">المالك</label>
+                                    <field name="owner_id" class="form-control w-100 fw-bold" style="border-radius: 8px; background: white; border: 1px solid #94a3b8; padding: 10px; color: #0f172a !important;" required="1" readonly="state in ('active', 'cancelled')" options="{'no_create': True, 'no_create_edit': True}"/>
+                                </div>
+                                
+                                <div class="row g-3">
+                                    <div class="col-6">
+                                        <label for="building_id" class="form-label fw-bold" style="font-size: 13px; color: #475569;">المبنى</label>
+                                        <field name="building_id" class="form-control w-100 fw-bold text-center" style="border-radius: 8px; background: white; border: 1px solid #94a3b8; padding: 10px; color: #0f172a !important;" required="1" readonly="state in ('active', 'cancelled')" domain="[('owner_id', '=?', owner_id)]" options="{'no_create': True, 'no_create_edit': True}"/>
+                                    </div>
+                                    <div class="col-6">
+                                        <label for="unit_id" class="form-label fw-bold" style="font-size: 13px; color: #475569;">الوحدة</label>
+                                        <field name="unit_id" class="form-control w-100 fw-bold text-center" style="border-radius: 8px; background: white; border: 1px solid #94a3b8; padding: 10px; color: #0f172a !important;" required="1" readonly="state in ('active', 'cancelled')" domain="[('state','=','available'), ('building_id', '=?', building_id)]" options="{'no_create': True, 'no_create_edit': True}"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- البطاقة الثانية: التواريخ والمبالغ المالية -->
+                        <div class="col-md-6 mb-4">
+                            <div style="background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border: 2px solid #cbd5e1; border-radius: 16px; padding: 25px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); height: 100%;">
+                                <h5 style="color: #0f172a; font-weight: 900; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px;">
+                                    <i class="fa fa-money me-2" style="color: #10b981;"/> التواريخ والمبالغ المالية
+                                </h5>
+                                
+                                <div class="row g-3 mb-3">
+                                    <div class="col-6">
+                                        <label for="start_date" class="form-label fw-bold" style="font-size: 13px; color: #475569;">تاريخ البداية</label>
+                                        <field name="start_date" class="form-control text-center fw-bold w-100" style="border-radius: 8px; background: white; border: 1px solid #94a3b8; padding: 10px; color: #0f172a !important;" required="1" readonly="state in ('active', 'cancelled')"/>
+                                    </div>
+                                    <div class="col-6">
+                                        <label for="end_date" class="form-label fw-bold" style="font-size: 13px; color: #475569;">تاريخ الانتهاء</label>
+                                        <field name="end_date" class="form-control text-center fw-bold w-100" style="border-radius: 8px; background: white; border: 1px solid #94a3b8; padding: 10px; color: #ef4444 !important;" required="1" readonly="state in ('active', 'cancelled')"/>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-6">
+                                        <label for="rent_amount" class="form-label fw-bold" style="font-size: 13px; color: #475569;">قيمة الإيجار الأساسي</label>
+                                        <div class="d-flex align-items-center">
+                                            <field name="rent_amount" widget="float" class="form-control fw-bold w-100 text-center" style="border-radius: 8px; background: #f0fdf4; border: 2px solid #bbf7d0; padding: 10px; color: #15803d !important; font-size: 16px;" required="1" readonly="state in ('active', 'cancelled')"/>
+                                            <span class="ms-2 fw-bold text-muted">ر.س</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <label for="number_of_amount" class="form-label fw-bold" style="font-size: 13px; color: #475569;">عدد الدفعات</label>
+                                        <field name="number_of_amount" class="form-control fw-bold w-100 text-center" style="border-radius: 8px; background: #eff6ff; border: 2px solid #bfdbfe; padding: 10px; color: #1d4ed8 !important; font-size: 16px;" required="1" readonly="state in ('active', 'cancelled')"/>
+                                    </div>
+                                </div>
+
+                                <!-- بطاقة ملخص السداد المباشر (التغطية الزمنية) -->
+                                <div class="row g-3 mb-3">
+                                    <div class="col-12">
+                                        <div class="p-3 rounded" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+                                            <h6 style="color: #0f172a; font-weight: bold;"><i class="fa fa-pie-chart me-2 text-primary"/>حالة السداد والتغطية الزمنية</h6>
+                                            <div class="row text-center mt-3">
+                                                <div class="col-4">
+                                                    <div style="font-size: 11px; color: #64748b; font-weight: bold; margin-bottom: 5px;">إجمالي المسدد للإيجار</div>
+                                                    <div class="fw-bold" style="color: #10b981; font-size: 15px;">
+                                                        <field name="total_paid_amount" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4" style="border-right: 1px solid #e2e8f0; border-left: 1px solid #e2e8f0;">
+                                                    <div style="font-size: 11px; color: #64748b; font-weight: bold; margin-bottom: 5px;">الفترة المغطاة</div>
+                                                    <div class="fw-bold" style="color: #3b82f6; font-size: 15px;">
+                                                        <field name="paid_duration_text"/>
+                                                    </div>
+                                                </div>
+                                                <div class="col-4">
+                                                    <div style="font-size: 11px; color: #64748b; font-weight: bold; margin-bottom: 5px;">مدفوع حتى</div>
+                                                    <div class="fw-bold" style="color: #8b5cf6; font-size: 15px;">
+                                                        <field name="paid_until_date"/>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <hr style="border-top: 1px dashed #94a3b8; margin: 15px 0;"/>
+
+                                <div class="row g-2">
+                                    <div class="col-4 text-center">
+                                        <label for="insurance_amount" class="form-label fw-bold mb-1" style="font-size: 11px; color: #475569;">قيمة التأمين</label>
+                                        <field name="insurance_amount" widget="float" class="form-control text-center fw-bold w-100" style="border-radius: 6px; padding: 6px; border: 1px solid #cbd5e1; background: #fffbeb;" required="1" readonly="state in ('active', 'cancelled')"/>
+                                        <span class="ms-2 fw-bold text-muted">ر.س</span>
+                                    </div>
+                                    <div class="col-4 text-center">
+                                        <label for="vat_d" class="form-label fw-bold mb-1" style="font-size: 11px; color: #475569;">الضريبة (VAT)</label>
+                                        <field name="vat_d"  class="form-control text-center fw-bold w-100" style="border-radius: 6px; padding: 6px; border: 1px solid #cbd5e1;" required="1" readonly="state in ('active', 'cancelled')"/>
+                                    </div>
+                                    <div class="col-4 text-center">
+                                        <!-- زر تفعيل المياه داخل مستطيل -->
+                                        <div class="d-flex flex-column align-items-center justify-content-center h-100 p-1" style="border-radius: 6px; border: 1px solid #cbd5e1; background: white;">
+                                            <label for="include_water" class="form-label fw-bold mb-1" style="font-size: 11px; color: #475569;">شامل المياه</label>
+                                            <field name="include_water" widget="boolean_toggle" readonly="state in ('active', 'cancelled')"/>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- رسوم المياه تظهر بشكل أنيق فقط إذا كان الخيار غير مفعل -->
+                                    <div class="col-12 mt-2" invisible="include_water">
+                                        <div class="d-flex align-items-center justify-content-between p-2 rounded" style="background: #eff6ff; border: 1px solid #bfdbfe;">
+                                            <label for="water_amount" class="form-label fw-bold mb-0" style="font-size: 12px; color: #1e3a8a;"><i class="fa fa-tint me-1 text-primary"></i> رسوم المياه (إضافية):</label>
+                                            <field name="water_amount" widget="float" class="form-control text-center fw-bold" style="width: 120px; border-radius: 6px; padding: 4px; border: 1px solid #93c5fd;" readonly="state in ('active', 'cancelled')"/>
+                                            <span class="ms-2 fw-bold text-muted">ر.س</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ملاحظات إضافية -->
+                    <notebook>
+                        <page string="ملاحظات العقد" icon="fa-pencil-square-o">
+                            <div class="p-3 mt-2">
+                                <field name="notes" placeholder="اكتب الشروط الإضافية أو الملاحظات هنا..." style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 15px;"/>
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+                
+                <chatter>
+                    <field name="message_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_follower_ids"/>
+                </chatter>
+            </form>
+        </field>
+    </record>
+
+
+    <!-- ================== قائمة العقود (مع ألوان الأتمتة) ================== -->
+    <record id="view_property_contract_list" model="ir.ui.view">
+        <field name="name">property.contract.list</field>
+        <field name="model">property.contract</field>
+        <field name="arch" type="xml">
+            <!-- 💡 سحر الألوان: برتقالي عند الاقتراب من الانتهاء، وأحمر للمنتهي -->
+            <list string="Rental Contracts" decoration-warning="is_expiring_soon and state == 'active'" decoration-danger="state == 'expired'">
+                <field name="is_expiring_soon" column_invisible="1"/>
+                <field name="name"/>
+                <field name="tenant_id"/>
+                <field name="owner_id"/>
+                <field name="unit_id"/>
+                <field name="rent_amount" sum="Total"/>
+                <field name="end_date"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ================== تصميم Kanban الجديد (مذهل واحترافي) ================== -->
+    <record id="view_property_contract_kanban" model="ir.ui.view">
+        <field name="name">property.contract.kanban</field>
+        <field name="model">property.contract</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" sample="1">
+                <field name="name"/>
+                <field name="tenant_id"/>
+                <field name="unit_id"/>
+                <field name="rent_amount"/>
+                <field name="end_date"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click o_kanban_record">
+                            <!-- الترويسة العليا -->
+                            <div class="o_kanban_record_top mb-2">
+                                <div class="o_kanban_record_headings">
+                                    <strong class="o_kanban_record_title" style="font-size: 15px; color: #1f2937;">
+                                        <i class="fa fa-file-text me-1 text-primary"></i> <field name="name"/>
+                                    </strong>
+                                </div>
+                                
+                                    <field name="state" widget="badge" 
+                                           decoration-info="state == 'draft'" 
+                                           decoration-success="state == 'active'" 
+                                           decoration-warning="state == 'expired'" 
+                                           decoration-danger="state == 'cancelled'"/>
+                                
+                            </div>
+                            
+                            <!-- المنتصف (المستأجر الوحدة والمبلغ) -->
+                            <div class="o_kanban_record_body">
+                                <div class="mb-1 text-muted text-truncate" title="المستأجر">
+                                    <i class="fa fa-user me-2"></i><strong><field name="tenant_id"/></strong>
+                                </div>
+                                <div class="row">
+                                    <div class="col-7 text-muted text-truncate" title="الوحدة">
+                                        <i class="fa fa-home text-success me-2"></i><field name="unit_id"/>
+                                    </div>
+                                    <div class="col-5 text-end">
+                                         <strong class="text-primary"><field name="rent_amount" widget="monetary"/></strong>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- الأسفل (التاريخ) -->
+                            <div class="o_kanban_record_bottom mt-2">
+                                <div class="oe_kanban_bottom_left text-danger font-weight-bold" title="تاريخ الانتهاء">
+                                    <i class="fa fa-calendar-times-o me-1"></i> <field name="end_date"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ================== تعديل قائمة (شاشة) الفواتير الافتراضية ================== -->
+    <record id="view_out_invoice_tree_inherit_contract" model="ir.ui.view">
+        <field name="name">account.out.invoice.tree.inherit.contract</field>
+        <field name="model">account.move</field>
+        <!-- نستهدف شاشة القائمة الافتراضية للفواتير في أودو -->
+        <field name="inherit_id" ref="account.view_invoice_tree"/>
+        <field name="arch" type="xml">
+            <!-- نزرع حقولنا مباشرة بعد عامود تاريخ الفاتورة -->
+            <xpath expr="//field[@name='invoice_date']" position="after">
+                <field name="installment_no" optional="show" string="رقم الدفعة"/>
+                <field name="period_from" optional="show" string="من تاريخ"/>
+                <field name="period_to" optional="show" string="إلى تاريخ"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ================== حقن الخط العربي في كامل النظام بشكل آمن ================== -->
+    <!-- يزرع هذا الكود الستايل في الترويسة الأساسية لكل صفحات أودو -->
+    <record id="web_layout_arabic_font" model="ir.ui.view">
+        <field name="name">web.layout.arabic.font.safe</field>
+        <field name="inherit_id" ref="web.layout"/>
+        <field name="arch" type="xml">
+            <xpath expr="//head" position="inside">
+                <style>
+                    /* جلب الخط مع مراعاة علامات الـ XML الصحيحة */
+                    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&amp;display=swap');
+                    
+                    body, .o_web_client, .o_main_navbar, h1, h2, h3, h4, h5, h6, input, button, select, textarea, .dropdown-menu, .o_form_view, .o_list_view, .o_kanban_view {
+                        font-family: 'Tajawal', sans-serif !important;
+                    }
+                    /* حماية الأيقونات لكي لا تختفي وتتحول لمربعات */
+                    .fa, .fas, .far, .fab, .fa-solid, .o_icon {
+                        font-family: "FontAwesome" !important;
+                    }
+                </style>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- الأكشن -->
+    <record id="action_property_contract" model="ir.actions.act_window">
+        <field name="name">Rental Contracts</field>
+        <field name="res_model">property.contract</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+</odoo>
+

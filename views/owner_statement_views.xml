@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ===================== -->
+    <!-- List / Tree View -->
+    <!-- ===================== -->
+    <record id="view_owner_statement_list" model="ir.ui.view">
+        <field name="name">property.owner.statement.list</field>
+        <field name="model">property.owner.statement</field>
+        <field name="arch" type="xml">
+            <!-- استخدام list المعياري لأودو 17/18 -->
+            <list string="Owner Statements" create="false" edit="false">
+                <header>
+                    <button name="action_deduct_owner_invoices" 
+                            string="تسوية المديونيات المفتوحة ✂️" 
+                            type="object" 
+                            class="btn-warning border fw-bold" />
+
+                    <button name="action_register_payment" 
+                            type="object" 
+                            string="سداد مجمّع (Batch Pay) 💸" 
+                            class="btn-success border fw-bold"/>
+                    
+                    <button name="%(mansor_rent.action_report_owner_receipt)d" 
+                            type="action" 
+                            string="طباعة كشف مجمّع 🖨️"
+                            class="btn-primary border fw-bold"
+                            icon="fa-print"/>
+                </header>
+
+                <field name="date" string="التاريخ"/>
+                <field name="owner_id" string="المالك" decoration-bf="1"/>
+                <field name="contract_id" string="رقم العقد"/>
+                <field name="invoice_id" string="فاتورة المستأجر"/>
+                <field name="gross_amount" string="الدخل" widget="monetary"/>
+                <field name="net_amount" string="الصافي (Net)" decoration-bf="1" widget="monetary"/>
+                <field name="residual_amount" string="المتبقي (Residual)" decoration-success="residual_amount &lt;= 0" decoration-danger="residual_amount &gt; 0" widget="monetary"/>
+                <field name="state"
+                       widget="badge"
+                       decoration-info="state == 'draft'" 
+                       decoration-warning="state == 'partial'" 
+                       decoration-success="state == 'paid'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ===================== -->
+    <!-- Form View (التصميم العصري) -->
+    <!-- ===================== -->
+    <record id="view_owner_statement_form" model="ir.ui.view">
+        <field name="name">property.owner.statement.form</field>
+        <field name="model">property.owner.statement</field>
+        <field name="arch" type="xml">
+            <form string="Owner Statement" create="false" readonly="state == 'cancel'">
+                <!-- أزرار العمليات العلوية -->
+                <header>
+                    <button name="action_deduct_owner_invoices" 
+                            string="تسوية المديونيات والفواتير" 
+                            type="object" 
+                            class="btn-warning rounded shadow-sm fw-bold" 
+                            icon="fa-balance-scale"
+                            invisible="residual_amount &lt;= 0"/>
+
+                    <button name="action_register_payment"
+                            type="object"
+                            string="تسديد المتبقي (Pay)"
+                            class="btn-success rounded shadow-sm fw-bold"
+                            icon="fa-credit-card"
+                            invisible="state == 'paid'" readonly="state == 'cancelled'"/>
+                    
+                    <button name="%(mansor_rent.action_report_owner_receipt)d" 
+                            string="طباعة السند" 
+                            type="action" 
+                            class="btn-primary rounded shadow-sm"
+                            icon="fa-print"
+                            invisible="state not in ('partial', 'paid')" readonly="state == 'cancelled'"/>
+
+                    <field name="state" widget="statusbar" statusbar_visible="draft,partial,paid,cancel"/>
+                </header>
+
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <!-- الأشرطة الجانبية للحالة (Ribbons) لمظهر احترافي -->
+                    <widget name="web_ribbon" title="مسدد بالكامل" bg_color="bg-success" invisible="state != 'paid'"/>
+                    <widget name="web_ribbon" title="تسوية جزئية" bg_color="bg-warning" invisible="state != 'partial'"/>
+                    <widget name="web_ribbon" title="Cancelled" bg_color="text-bg-danger" invisible="state != 'cancel'"/>
+
+                    <!-- الأزرار الذكية مجموعة بشكل صحيح في مكان واحد -->
+                    <div class="oe_button_box" name="button_box">
+                        <!-- قيد التسوية -->
+                        <!-- الزر الشامل الشفاف لكل قيود العملية -->
+                        <button name="action_view_related_moves"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-book"
+                                invisible="related_moves_count == 0">
+                            <field name="related_moves_count" widget="statinfo" string="قيود العملية"/>
+                        </button>
+
+                        
+                        <!-- الزر الأخضر للفواتير المسددة -->
+                        <button name="action_view_settled_debts" type="object" class="oe_stat_button text-success" icon="fa-check-square-o" invisible="settled_count == 0">
+                            <field name="settled_count" widget="statinfo" string="فواتير مستقطعة"/>
+                        </button>
+
+                        <!-- الزر الأحمر للمديونيات المعلقة -->
+                        <button name="action_view_open_debts" type="object" class="oe_stat_button text-danger" icon="fa-exclamation-triangle" invisible="total_maintenance_debts == 0.0">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="total_maintenance_debts" widget="monetary" options="{'currency_field': 'currency_id'}"/></span>
+                                <span class="o_stat_text">מديونية معلقة</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- العنوان الرئيسي العريض -->
+                    <div class="oe_title mb-4">
+                        <span class="o_form_label text-muted d-block">كشف مستحقات المالك</span>
+                        <h1 class="text-primary">
+                            <field name="owner_id" readonly="1" options="{'no_open': True}"/>
+                        </h1>
+                    </div>
+
+                    <!-- البيانات الأساسية -->
+                    <group>
+                        <group string="تفاصيل الارتباط">
+                            <field name="contract_id" readonly="1"/>
+                            <field name="invoice_id" readonly="1"/>
+                            <field name="settlement_move_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group string="التاريخ والتوثيق">
+                            <field name="date"/>
+                        </group>
+                    </group>
+
+                    <!-- التفاصيل المالية بطريقة الصناديق -->
+                    <notebook>
+                        <page string="التفاصيل المالية والتحصيل" name="financial_summary">
+                            
+                            <!-- عرض المبالغ الأولية بستايل بانرات (Banners) -->
+                            <div class="row w-100 bg-light border rounded p-3 mb-4 mt-3 ms-0 me-0 text-center shadow-sm">
+                                <div class="col-4 border-end">
+                                    <span class="text-muted fw-bold d-block mb-1">إجمالي الدخل (Gross)</span>
+                                    <h3 class="text-info fw-bolder mb-0">
+                                        <field name="gross_amount" widget="monetary"/>
+                                    </h3>
+                                </div>
+                                <div class="col-4 border-end">
+                                    <span class="text-muted fw-bold d-block mb-1">عمولة الإدارة</span>
+                                    <h4 class="text-warning fw-bolder mb-0">
+                                        <field name="commission_amount" widget="monetary"/>
+                                    </h4>
+                                </div>
+                                <div class="col-4">
+                                    <span class="text-muted fw-bold d-block mb-1">قيمة الضريبة (VAT)</span>
+                                    <h4 class="text-dark fw-bolder mb-0">
+                                        <field name="vat_amount" widget="monetary"/>
+                                    </h4>
+                                </div>
+                            </div>
+
+                            <!-- الإجماليات الختامية (Footer) كفاتورة أودو -->
+                            <group>
+                                <group class="oe_subtotal_footer oe_right">
+                                    <field name="net_amount" readonly="1" string="صافي مستحق المالك" class="fw-bold fs-5 text-dark"/>
+                                    
+                                    <!-- حقل التنبيه يظهر רק في حال وجود דיون -->
+                                    <field name="total_maintenance_debts" readonly="1" string="خصم מديونيات (-)" class="text-danger fw-bold" invisible="total_maintenance_debts == 0.0"/>
+                                    
+                                    <div class="oe_subtotal_footer_separator oe_inline o_td_label">
+                                        <label for="residual_amount" string="المتبقي للتحويل"/>
+                                    </div>
+                                    <field name="residual_amount" nolabel="1" readonly="1" class="fw-bolder fs-3 text-success oe_subtotal_footer_separator"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="فواتير الصيانة المخصومة" name="settled_maintenance" invisible="not settled_maintenance_invoice_ids">
+                            <field name="settled_maintenance_invoice_ids" readonly="1">
+                                <list>
+                                    <field name="name" string="رقم الفاتورة"/>
+                                    <field name="invoice_date" string="تاريخ الصيانة"/>
+                                    <field name="ref" string="وصف الفاتورة"/>
+                                    <field name="amount_untaxed" string="بدون ضريبة" optional="hide"/>
+                                    <field name="amount_tax" string="الضريبة" optional="hide"/>
+                                    <field name="amount_total" string="إجمالي المخصوم" sum="Total"/>
+                                    <field name="payment_state" widget="badge" decoration-success="payment_state == 'paid'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_owner_statement_kanban" model="ir.ui.view">
+        <field name="name">property.owner.statement.kanban</field>
+        <field name="model">property.owner.statement</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" create="false" sample="1">
+                <field name="owner_id"/>
+                <field name="date"/>
+                <field name="contract_id"/>
+                <field name="gross_amount"/>
+                <field name="net_amount"/>
+                <field name="residual_amount"/>
+                <field name="state"/>
+                <field name="currency_id"/>
+            
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click o_kanban_record_has_image_fill shadow-sm rounded-3 border mb-3">
+                            <div class="oe_kanban_details d-flex flex-column justify-content-between h-100 p-2">
+                            
+                                 <!-- الرأس: اسم المالك والحالة -->
+                                <div class="o_kanban_record_top mb-2">
+                                    <div class="o_kanban_record_headings">
+                                        <strong class="o_kanban_record_title fs-5 text-primary">
+                                            <i class="fa fa-user-circle me-1"/> <field name="owner_id"/>
+                                        </strong>
+                                    </div>
+                                    <div class="o_kanban_record_top_right">
+                                        <field name="state" widget="badge" 
+                                               decoration-info="state == 'draft'" 
+                                               decoration-warning="state == 'partial'" 
+                                               decoration-success="state == 'paid'" 
+                                               decoration-danger="state == 'cancel'"/>
+                                    </div>
+                                </div>
+                            
+                                <!-- المنتصف: المبالغ في صناديق صغيرة -->
+                                <div class="o_kanban_record_body mb-3 bg-light rounded p-2">
+                                    <div class="row text-center">
+                                        <div class="col-6 border-end">
+                                            <span class="text-muted d-block mb-1" style="font-size: 11px;">إجمالي الدخل</span>
+                                            <span class="fw-bold text-info"><field name="gross_amount" widget="monetary" options="{'currency_field': 'currency_id'}"/></span>
+                                        </div>
+                                        <div class="col-6">
+                                            <span class="text-muted d-block mb-1" style="font-size: 11px;">صافي المالك</span>
+                                            <span class="fw-bold text-dark"><field name="net_amount" widget="monetary" options="{'currency_field': 'currency_id'}"/></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- التذييل: المتبقي والتاريخ -->
+                                <div class="o_kanban_record_bottom mt-auto border-top pt-2">
+                                    <div class="oe_kanban_bottom_left d-flex align-items-center">
+                                        <span class="text-muted me-2" title="التاريخ"><i class="fa fa-calendar text-muted me-1"/> <field name="date"/></span>
+                                    </div>
+                                    <div class="oe_kanban_bottom_right d-flex align-items-center">
+                                        <span class="me-1 text-muted" style="font-size: 11px;">المتبقي:</span>
+                                        <span class="fw-bolder fs-6" t-att-class="record.residual_amount.raw_value > 0 ? 'text-danger' : 'text-success'">
+                                            <field name="residual_amount" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ===================== -->
+    <!-- Actions and Menus -->
+    <!-- ===================== -->
+    <record id="action_owner_statement" model="ir.actions.act_window">
+        <field name="name">Owner Statements</field>
+        <field name="res_model">property.owner.statement</field>
+        <field name="view_mode">list,form,kanban</field>
+    </record>
+
+    <!-- <menuitem id="menu_property_root"
+              name="Property Management"
+              sequence="10"/>
+
+    <menuitem id="menu_property_owner_statement"
+              name="Owner Statements"
+              parent="menu_property_root"
+              action="action_owner_statement"
+              sequence="20"/> -->
+
+</odoo>

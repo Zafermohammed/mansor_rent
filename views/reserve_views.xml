@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- شاشة معالج الإلغاء -->
+    <record id="view_property_reserve_cancel_wizard" model="ir.ui.view">
+        <field name="name">property.reserve.cancel.wizard.form</field>
+        <field name="model">property.reserve.cancel.wizard</field>
+        <field name="arch" type="xml">
+            <form string="إلغاء الحجز">
+                <div class="alert alert-warning text-center" role="alert">
+                    <strong>تنبيه:</strong> سيتم فك الحجز عن الوحدة فوراً لتصبح متاحة للتأجير.
+                </div>
+                <group>
+                    <field name="reserve_id" readonly="1" invisible="1"/>
+                    <field name="refund_type" widget="radio"/>
+                    <field name="cancel_reason" placeholder="سجل سبب الإلغاء هنا..."/>
+                </group>
+                <footer>
+                    <button name="action_confirm_cancel" string="تأكيد الإلغاء" type="object" class="btn-danger"/>
+                    <button string="تراجع" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- 🎨 الشاشة الرئيسية (Form View Masterpiece - تصميم المستطيلات الراقية) -->
+    <record id="view_property_reserve_form" model="ir.ui.view">
+        <field name="name">property.reserve.form</field>
+        <field name="model">property.reserve</field>
+        <field name="arch" type="xml">
+            <form string="Reservation" class="o_form_project_tasks">
+                <header>
+                    <button name="action_confirm" string="تأكيد الحجز" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_create_contract" string="إنشاء العقد" type="object" class="btn-success" invisible="state != 'reserved' or is_contract_created"/>
+                    <button name="action_cancel" string="إلغاء الحجز" type="object" class="btn-danger" invisible="state == 'cancelled' or is_contract_created"/>
+                    <button name="action_set_draft" string="إعادة لمسودة" type="object" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,reserved"/>
+                </header>
+                <sheet>
+                    <field name="currency_id" invisible="1"/>
+                    <widget name="web_ribbon" title="تم التعاقد" bg_color="bg-success" invisible="not is_contract_created"/>
+                    <widget name="web_ribbon" title="ملغي" bg_color="bg-secondary" invisible="state != 'cancelled'"/>
+
+                    <field name="contract_count" invisible="1"/> <!-- 🌟 سطر أمان 🌟 -->
+                    <div class="oe_button_box" name="button_box">
+                        <!-- أزرارك الذكية هنا -->
+                        <button name="action_view_invoice" type="object" class="oe_stat_button" icon="fa-file-invoice-dollar" invisible="not invoice_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">فواتير الحجز</span>
+                            </div>
+                        </button>
+                        
+                        <button name="action_view_contract" 
+                                type="object" 
+                                class="oe_stat_button" 
+                                icon="fa-file-signature" 
+                                invisible="not is_contract_created">
+                            <field name="contract_count" widget="statinfo" string="العقد"/>
+                        </button>
+
+                    </div>
+
+
+                    <!-- التصميم الجديد: اسم العميل ضخم ورقم الحجز أنيق تحته -->
+                    <div class="oe_title mb-4 mt-2">
+                        <label for="tenant_id" class="oe_edit_only text-muted fw-bold" string="اسم العميل / المستأجر"/>
+                        <h1 style="color: #1e293b; font-weight: 900; font-size: 38px;">
+                            <field name="tenant_id" placeholder="اختر العميل..." readonly="state != 'draft'" options="{'no_create': True}"/>
+                        </h1>
+                        <div invisible="name == 'New'" style="font-size: 15px; color: #64748b; margin-top: 5px;">
+                            <i class="fa fa-ticket me-1"/> رقم الحجز: <field name="name" readonly="1" class="fw-bold"/>
+                        </div>
+                    </div>
+
+                    <!-- تصميم الكروت والحقول المستطيلة -->
+                    <div class="row mt-4">
+                        <!-- بطاقة تفاصيل العقار -->
+                        <div class="col-md-6 mb-4">
+                            <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 25px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+                                <h5 style="color: #3b82f6; font-weight: bold; margin-bottom: 20px; border-bottom: 2px solid #eff6ff; padding-bottom: 10px;">
+                                    <i class="fa fa-building-o me-2"/> تفاصيل العقار
+                                </h5>
+                                
+                                <field name="is_contract_created" invisible="1"/>
+                                <field name="invoice_id" invisible="1"/>
+                                
+                                <div class="mb-3">
+                                    <label for="owner_id" class="form-label text-muted fw-bold" style="font-size: 13px;">المالك</label>
+                                    <field name="owner_id" class="form-control" style="border-radius: 8px; background: white; border: 1px solid #cbd5e1; padding: 8px;" required="1" readonly="state in ('active', 'cancelled')" options="{'no_create': True}"/>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="building_id" class="form-label text-muted fw-bold" style="font-size: 13px;">المبنى</label>
+                                    <field name="building_id" class="form-control" style="border-radius: 8px; background: white; border: 1px solid #cbd5e1; padding: 8px;" domain="[('owner_id', '=?', owner_id)]" required="1" readonly="state in ('active', 'cancelled')" options="{'no_create': True}"/>
+                                </div>
+                                <div class="mb-2">
+                                    <label for="unit_id" class="form-label text-muted fw-bold" style="font-size: 13px;">الوحدة المتاحة</label>
+                                    <field name="unit_id" class="form-control" style="border-radius: 8px; background: white; border: 1px solid #cbd5e1; padding: 8px;" domain="[('state','=','available'), ('building_id', '=?', building_id), ('building_id.owner_id', '=?', owner_id)]" required="1" readonly="state in ('active', 'cancelled')" options="{'no_create': True}"/>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- بطاقة التواريخ والرسوم -->
+                        <div class="col-md-6 mb-4">
+                            <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 25px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+                                <h5 style="color: #f97316; font-weight: bold; margin-bottom: 20px; border-bottom: 2px solid #fff7ed; padding-bottom: 10px;">
+                                    <i class="fa fa-money me-2"/> التواريخ والرسوم
+                                </h5>
+                                
+                                <div class="row">
+                                    <div class="col-6 mb-3">
+                                        <label for="start_date" class="form-label text-muted fw-bold" style="font-size: 13px;">تاريخ البداية</label>
+                                        <field name="start_date" class="form-control text-center" style="border-radius: 8px; background: white; border: 1px solid #cbd5e1; padding: 8px;" readonly="state != 'draft'"/>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <label for="end_date" class="form-label text-muted fw-bold" style="font-size: 13px;">تاريخ النهاية</label>
+                                        <field name="end_date" class="form-control text-center" style="border-radius: 8px; background: white; border: 1px solid #cbd5e1; padding: 8px;" readonly="state != 'draft'"/>
+                                    </div>
+                                </div>
+                                <div class="mb-2 mt-3">
+                                    <label for="booking_fees" class="form-label text-muted fw-bold" style="font-size: 13px;">رسوم الحجز (الإجمالي)</label>
+                                    <div class="p-3 text-center" style="background: white; border: 2px dashed #fdba74; border-radius: 12px;">
+                                        <field name="booking_fees" readonly="state != 'draft'" widget="float" style="font-weight: 900; color: #ea580c; font-size: 22px;"/>
+                                        <span class="ms-2 fw-bold text-muted">ر.س</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <notebook>
+                        <page string="📝 ملاحظات إضافية">
+                            <div class="p-3">
+                                <field name="notes" placeholder="اكتب أية ملاحظات هامة حول هذا الحجز..." style="min-height: 120px; border-radius: 8px; border: 1px solid #e2e8f0; padding: 10px;"/>
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <!-- تم مسح خصائص Widget المزعجة لكي يعود المحادثات لطبيعته -->
+                <chatter>
+                    <field name="message_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_follower_ids"/>
+                </chatter>
+            </form>
+        </field>
+    </record>
+
+    <!-- 🎨 شاشة الكانبان للحجوزات (بألوان الوحدات الزاهية) -->
+    <record id="view_property_reserve_kanban" model="ir.ui.view">
+        <field name="name">property.reserve.kanban</field>
+        <field name="model">property.reserve</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_small_column" default_group_by="state">
+                <field name="name"/>
+                <field name="tenant_id"/>
+                <field name="unit_id"/>
+                <field name="start_date"/>
+                <field name="booking_fees"/>
+                <field name="state"/>
+                <field name="is_contract_created"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <t t-set="card_color" t-value="'#6b7280'"/> 
+                        <t t-set="bg_color" t-value="'#e5e7eb'"/> 
+                        
+                        <!-- إذا تم التعاقد، يتحول فوراً للون الأزرق (نفس الوحدة المؤجرة) -->
+                        <t t-if="record.is_contract_created.raw_value">
+                            <t t-set="card_color" t-value="'#3b82f6'"/>
+                            <t t-set="bg_color" t-value="'#bfdbfe'"/>
+                        </t>
+                        <t t-elif="record.state.raw_value == 'draft'">
+                            <t t-set="card_color" t-value="'#07f35e'"/> <!-- أخضر (كالمتاح) -->
+                            <t t-set="bg_color" t-value="'#dcfce7'"/>
+                        </t>
+                        <t t-elif="record.state.raw_value == 'reserved'">
+                            <t t-set="card_color" t-value="'#eab308'"/> <!-- أصفر (كالمحجوز) -->
+                            <t t-set="bg_color" t-value="'#fef9c3'"/>
+                        </t>
+                        <t t-elif="record.state.raw_value == 'cancelled'">
+                            <t t-set="card_color" t-value="'#6b7280'"/> <!-- رمادي (كالصيانة) -->
+                            <t t-set="bg_color" t-value="'#e5e7eb'"/>
+                        </t>
+
+                        <!-- حاوية الكرت بالخلفية الزاهية -->
+                        <div class="oe_kanban_global_click o_kanban_record shadow-sm position-relative" 
+                             t-att-style="'border-radius: 10px; border: 1px solid ' + card_color + '; background-color: ' + bg_color + '; padding: 12px; margin-bottom: 10px;'">
+                            
+                            <!-- 🎀 شريط (تم التعاقد) الأخضر يظهر هنا -->
+                            <widget name="web_ribbon" title="تم التعاقد" bg_color="bg-success" invisible="not is_contract_created"/>
+
+                            <div class="d-flex justify-content-between align-items-start mb-2 border-bottom pb-2" t-att-style="'border-bottom-color: ' + card_color + '60 !important;'">
+                                <div>
+                                    <div class="fw-bolder" style="font-size: 15px; color: #1e293b;">
+                                        <i class="fa fa-ticket me-1" t-att-style="'color: ' + card_color + '; filter: brightness(0.7);'"></i> <field name="name"/>
+                                    </div>
+                                    <div class="mt-1">
+                                        <span class="fw-bold" t-att-style="'font-size: 10px; color: #1e293b; background: #ffffff; padding: 3px 8px; border-radius: 4px; border: 1px solid ' + card_color + ';'">
+                                            <field name="state"/>
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="fw-bold" 
+                                     t-att-style="'color: #1e293b; font-size: 12px; background: #ffffff; padding: 4px 8px; border-radius: 6px; border: 1px solid ' + card_color + '; z-index: 1;'">
+                                    <field name="booking_fees" widget="monetary"/>
+                                </div>
+                            </div>
+                            
+                            <div class="row align-items-center">
+                                <div class="col-9">
+                                    <div class="mb-1 text-truncate fw-bold" style="font-size: 12px; color: #334155;">
+                                        <i class="fa fa-user-circle fs-6 me-1" t-att-style="'color: ' + card_color + '; filter: brightness(0.7); width: 16px;'"></i>
+                                        <span><field name="tenant_id"/></span>
+                                    </div>
+                                    <div class="mb-1 text-truncate fw-bold" style="font-size: 12px; color: #334155;">
+                                        <i class="fa fa-building fs-6 me-1" t-att-style="'color: ' + card_color + '; filter: brightness(0.7); width: 16px;'"></i>
+                                        <span><field name="unit_id"/></span>
+                                    </div>
+                                    <div class="text-truncate fw-bold mt-2" style="font-size: 11px; color: #475569;">
+                                        <i class="fa fa-calendar me-1" t-att-style="'color: ' + card_color + '; filter: brightness(0.7); width: 16px;'"></i>
+                                        <span><field name="start_date"/></span>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-3 text-end">
+                                    <img t-att-src="kanban_image('res.partner', 'avatar_128', record.tenant_id.raw_value)" 
+                                         class="shadow-sm" 
+                                         style="width: 40px; height: 40px; border-radius: 50%; border: 2px solid #ffffff; object-fit: cover;" 
+                                         alt="Tenant"/>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+
+
+
+    <!-- شاشة القائمة -->
+    <record id="view_property_reserve_list" model="ir.ui.view">
+        <field name="name">property.reserve.list</field>
+        <field name="model">property.reserve</field>
+        <field name="arch" type="xml">
+            <list string="Reservations">
+                <field name="name"/>
+                <field name="tenant_id"/>
+                <field name="unit_id"/>
+                <field name="start_date"/>
+                <field name="booking_fees"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state == 'reserved'" decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- الأكشن والمنيو -->
+    <record id="action_property_reserve" model="ir.actions.act_window">
+        <field name="name">Reservations</field>
+        <field name="res_model">property.reserve</field>
+        <field name="view_mode">kanban,list,form</field>
+    </record>
+
+    <!-- الرجاء مراجعة اسم parent= للتأكد أنه مطابق لنظامك -->
+    <!-- <menuitem id="menu_property_reserve" name="Reservations" parent="menu_property_root" action="action_property_reserve" sequence="3"/> -->
+
+</odoo>

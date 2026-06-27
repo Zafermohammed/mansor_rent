@@ -1,0 +1,177 @@
+.estate-dashboard-container {
+    /* خلفية متدرجة ناعمة جداً */
+    padding: 30px;
+    background: linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 100%);
+    font-family: 'Cairo', 'Tajawal', sans-serif;
+    
+    /* التعديل الجديد للتمرير الرأسي */
+    max-height: calc(100vh - 80px); /* يحدد أقصى ارتفاع للوحة بناءً على الشاشة (مثلاً طرح 80px للهيدر الخارجي) */
+    overflow-y: auto; /* تفعيل التمرير الرأسي */
+    overflow-x: hidden; /* إخفاء التمرير الأفقي العام للكونتينر */
+
+    /* تخصيص شكل شريط التمرير */
+    &::-webkit-scrollbar {
+        width: 6px;
+    }
+    &::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.03);
+        border-radius: 10px;
+    }
+    &::-webkit-scrollbar-thumb {
+        background: rgba(0, 0, 0, 0.15);
+        border-radius: 10px;
+    }
+    &::-webkit-scrollbar-thumb:hover {
+        background: rgba(0, 0, 0, 0.3);
+    }
+
+    .dashboard-header {
+        margin-bottom: 30px;
+        
+        .dashboard-title {
+            font-size: 32px;
+            font-weight: 900;
+            color: #1e293b;
+            margin-bottom: 5px;
+            i { color: #0284c7; margin-inline-end: 10px; }
+        }
+        .dashboard-subtitle {
+            font-size: 16px;
+            color: #64748b;
+        }
+    }
+
+    .stat-card {
+        background: #ffffff;
+        border-radius: 24px; 
+        padding: 30px 20px;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04), 0 4px 10px rgba(0,0,0,0.02);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        height: 100%;
+
+        &:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+        }
+
+        &::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            inset-inline-start: 0;
+            width: 8px;
+            height: 100%;
+        }
+
+        .stat-icon {
+            width: 65px;
+            height: 65px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin-inline-end: 20px;
+            flex-shrink: 0;
+        }
+
+        .stat-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+
+            .stat-value {
+                font-size: 34px;
+                font-weight: 900;
+                color: #0f172a;
+                margin: 0 0 5px 0;
+            }
+
+            .stat-label {
+                font-size: 16px;
+                font-weight: 800;
+                color: #64748b;
+            }
+
+            .stat-sub {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+                border-top: 1px dashed #cbd5e1;
+                padding-top: 15px;
+                margin-top: 15px;
+                width: 100%;
+                justify-content: center;
+
+                .sub-pill {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 6px;
+                    padding: 4px 12px;
+                    border-radius: 20px;
+                    font-size: 12px;
+                    font-weight: 800;
+                    transition: transform 0.2s;
+
+                    &:hover { transform: scale(1.05); }
+                    i { font-size: 9px; }
+                }
+
+                .pill-success { background: #dcfce7; color: #166534; i { color: #22c55e; } }
+                .pill-danger { background: #fee2e2; color: #991b1b; i { color: #ef4444; } }
+                .pill-warning { background: #fef9c3; color: #854d0e; i { color: #eab308; } }
+                .pill-info { background: #e0f2fe; color: #0369a1; i { color: #0ea5e9; } }
+                .pill-secondary { background: #f1f5f9; color: #475569; i { color: #94a3b8; } }
+            }
+        }
+    }
+
+    .blue-card {
+        &::before { background: #0ea5e9; }
+        .stat-icon { background: rgba(14, 165, 233, 0.1); color: #0ea5e9; }
+    }
+    .green-card {
+        &::before { background: #22c55e; }
+        .stat-icon { background: rgba(34, 197, 94, 0.1); color: #22c55e; }
+    }
+    .teal-card {
+        &::before { background: #14b8a6; }
+        .stat-icon { background: rgba(20, 184, 166, 0.1); color: #14b8a6; }
+    }
+    .pink-card {
+        &::before { background: #f43f5e; }
+        .stat-icon { background: rgba(244, 63, 94, 0.1); color: #f43f5e; }
+    }
+    .purple-card {
+        &::before { background: #a855f7; }
+        .stat-icon { background: rgba(168, 85, 247, 0.1); color: #a855f7; }
+    }
+    .orange-card {
+        &::before { background: #f97316; }
+        .stat-icon { background: rgba(249, 115, 22, 0.1); color: #f97316; }
+    }
+    .gold-card {
+        &::before { background: #eab308; }
+        .stat-icon { background: rgba(234, 179, 8, 0.1); color: #eab308; }
+    }
+    .red-card {
+        &::before { background: #ef4444; }
+        .stat-icon { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+    }
+    .info-card {
+        &::before { background: #06b6d4; }
+        .stat-icon { background: rgba(6, 182, 212, 0.1); color: #06b6d4; }
+    }
+    .gray-card {
+        &::before { background: #475569; }
+        .stat-icon { background: rgba(71, 85, 105, 0.1); color: #475569; }
+    }
+}

@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_financial" model="ir.actions.report">
+        <field name="name">تقرير الإيرادات والمصروفات</field>
+        <field name="model">financial.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">mansor_rent.report_financial_template</field>
+        <field name="report_file">mansor_rent.report_financial_template</field>
+        <field name="print_report_name">'إيرادات ومصروفات - ' + (object.building_id.name if object.building_id else '')</field>
+    </record>
+
+    <template id="report_financial_template">
+        <t t-call="web.html_container">
+            <t t-set="wiz" t-value="docs[0]"/>
+            <t t-set="inv_domain" t-value="[('move_type','=','out_invoice'),('state','=','posted'),('payment_state','in',['in_payment','paid']),('invoice_date','&gt;=',wiz.date_from),('invoice_date','&lt;=',wiz.date_to),('building_id','=',wiz.building_id.id)]"/>
+            <t t-set="invoices" t-value="env['account.move'].search(inv_domain, order='invoice_date')"/>
+            
+            <t t-set="rent" t-value="0.0"/>
+            <t t-set="insurance" t-value="0.0"/>
+            <t t-set="water" t-value="0.0"/>
+            <t t-set="commission" t-value="0.0"/>
+            <t t-set="other" t-value="0.0"/>
+            
+            <t t-foreach="invoices" t-as="inv">
+                <t t-foreach="inv.invoice_line_ids" t-as="line">
+                    <t t-if="line.display_type in (False, 'product')">
+                        <t t-set="name" t-value="(line.name or '').lower()"/>
+                        <t t-set="amt" t-value="line.price_subtotal"/>
+                        <t t-if="'installment' in name or 'إيجار' in name or 'ايجار' in name or 'دفعة' in name">
+                            <t t-set="rent" t-value="rent + amt"/>
+                        </t>
+                        <t t-elif="'تأمين' in name or 'insurance' in name or 'تامين' in name">
+                            <t t-set="insurance" t-value="insurance + amt"/>
+                        </t>
+                        <t t-elif="'water' in name or 'مياه' in name">
+                            <t t-set="water" t-value="water + amt"/>
+                        </t>
+                        <t t-elif="'سعي' in name or 'عمولة' in name or 'حجز' in name or 'booking' in name or 'commission' in name">
+                            <t t-set="commission" t-value="commission + amt"/>
+                        </t>
+                        <t t-else="">
+                            <t t-set="other" t-value="other + amt"/>
+                        </t>
+                    </t>
+                </t>
+            </t>
+
+            <t t-set="stmt_domain" t-value="[('contract_id.building_id','=',wiz.building_id.id),('date','&gt;=',wiz.date_from),('date','&lt;=',wiz.date_to)]"/>
+            <t t-set="statements" t-value="env['property.owner.statement'].search(stmt_domain, order='date')"/>
+            <t t-set="stmt_commission" t-value="sum(statements.mapped('commission_amount'))"/>
+            <t t-set="commission" t-value="commission + stmt_commission"/>
+
+            <t t-set="total_income" t-value="rent + insurance + water + commission + other"/>
+
+            <t t-set="maint_requests" t-value="env['maintenance.request'].search([('is_maintenance_done','=',True),('total_cost','&gt;',0),'|',('building_id','=',wiz.building_id.id),('unit_id.building_id','=',wiz.building_id.id)], order='create_date')"/>
+            <t t-set="total_maint" t-value="sum(maint_requests.mapped('total_cost'))"/>
+            <t t-set="total_expense" t-value="total_maint"/>
+            <t t-set="net_profit" t-value="total_income - total_expense"/>
+
+            <t t-call="web.external_layout">
+                <div class="page" dir="rtl">
+                    <style>
+                        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&amp;display=swap');
+                        * { font-family: 'Tajawal', 'DejaVu Sans', Arial, sans-serif; }
+                        /* Replace gradients with solid colors for wkhtmltopdf white text bug */
+                        .rpt-header { background-color: #1e1b4b; color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; text-align: center; }
+                        .rpt-header h1 { color: white; font-size: 22px; margin: 0 0 6px 0; }
+                        .rpt-header p { color: rgba(255,255,255,0.75); margin: 0; font-size: 12px; }
+                        
+                        .summary-cards { display: flex; gap: 12px; margin-bottom: 20px; }
+                        .card { flex: 1; padding: 16px; border-radius: 10px; text-align: center; color: white; }
+                        .card-num { font-size: 20px; font-weight: 900; }
+                        .card-label { font-size: 11px; opacity: 0.85; margin-bottom: 2px; }
+                        .c-green { background-color: #16a34a; }
+                        .c-blue { background-color: #2563eb; }
+                        .c-purple { background-color: #7c3aed; }
+                        .c-red { background-color: #dc2626; }
+                        .c-dark { background-color: #1e293b; }
+                        
+                        .sec-title { font-size: 14px; font-weight: 700; padding: 8px 12px; border-radius: 6px; margin: 16px 0 8px 0; color: white; }
+                        .s-income { background-color: #15803d; }
+                        .s-maint { background-color: #b45309; }
+                        .s-comm { background-color: #6d28d9; }
+                        
+                        table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 12px; }
+                        th { background-color: #1e293b; color: white; padding: 7px 8px; text-align: center; border: 1px solid #e2e8f0; }
+                        td { padding: 6px 8px; border: 1px solid #f1f5f9; text-align: center; }
+                        tr:nth-child(even) { background-color: #f8fafc; }
+                        .total-row td { background-color: #1e293b; color: white; font-weight: 700; }
+                        
+                        .net-box-pos { border-radius: 12px; padding: 20px; margin-top: 20px; text-align: center; background-color: #dcfce7; border: 2px solid #22c55e; }
+                        .net-box-neg { border-radius: 12px; padding: 20px; margin-top: 20px; text-align: center; background-color: #fee2e2; border: 2px solid #ef4444; }
+                        .net-label { font-size: 14px; color: #374151; margin-bottom: 8px; font-weight: 700; }
+                        .net-amount-pos { font-size: 32px; font-weight: 900; color: #166534; }
+                        .net-amount-neg { font-size: 32px; font-weight: 900; color: #991b1b; }
+                        
+                        .breakdown-box { background-color: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 20px; }
+                        .breakdown-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #cbd5e1; }
+                        .breakdown-row:last-child { border-bottom: none; }
+                        .bd-label { font-size: 13px; font-weight: 700; color: #475569; }
+                        .bd-amount { font-size: 14px; font-weight: 900; }
+                        
+                        .footer { margin-top: 20px; text-align: center; font-size: 10px; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+                    </style>
+
+                    <div class="rpt-header">
+                        <h1>📊 تقرير الإيرادات والمصروفات</h1>
+                        <p>
+                            المبنى: <t t-esc="wiz.building_id.name"/> |
+                            المالك: <t t-esc="wiz.building_id.owner_id.name"/> |
+                            الفترة: <t t-esc="wiz.date_from.strftime('%Y/%m/%d') if wiz.date_from else ''"/>
+                            إلى <t t-esc="wiz.date_to.strftime('%Y/%m/%d') if wiz.date_to else ''"/>
+                        </p>
+                    </div>
+
+                    <!-- Breakdown Box (Replacing generic cards with explicit breakdown) -->
+                    <div class="breakdown-box">
+                        <div style="font-size: 15px; font-weight: 900; color: #1e293b; margin-bottom: 12px; text-align: center;">
+                            ملخص الإيرادات والمصروفات التفصيلي
+                        </div>
+                        
+                        <div class="breakdown-row">
+                            <span class="bd-label">🏠 إيراد الإيجار</span>
+                            <span class="bd-amount" style="color:#16a34a;"><t t-esc="'{:,.2f}'.format(rent)"/></span>
+                        </div>
+                        <div class="breakdown-row">
+                            <span class="bd-label">🛡️ رسوم التأمين</span>
+                            <span class="bd-amount" style="color:#0ea5e9;"><t t-esc="'{:,.2f}'.format(insurance)"/></span>
+                        </div>
+                        <div class="breakdown-row">
+                            <span class="bd-label">💧 رسوم المياه</span>
+                            <span class="bd-amount" style="color:#2563eb;"><t t-esc="'{:,.2f}'.format(water)"/></span>
+                        </div>
+                        <div class="breakdown-row">
+                            <span class="bd-label">🤝 رسوم السعي والحجز</span>
+                            <span class="bd-amount" style="color:#7c3aed;"><t t-esc="'{:,.2f}'.format(commission)"/></span>
+                        </div>
+                        <t t-if="wiz.report_target == 'company'">
+                            <div class="breakdown-row">
+                                <span class="bd-label">🔧 إيرادات الصيانة</span>
+                                <span class="bd-amount" style="color:#f59e0b;"><t t-esc="'{:,.2f}'.format(wiz.total_maintenance_revenue)"/></span>
+                            </div>
+                        </t>
+                        <t t-if="other > 0">
+                            <div class="breakdown-row">
+                                <span class="bd-label">📦 إيرادات أخرى</span>
+                                <span class="bd-amount" style="color:#64748b;"><t t-esc="'{:,.2f}'.format(other)"/></span>
+                            </div>
+                        </t>
+                        
+                        <t t-if="wiz.report_target == 'company'">
+                            <div class="breakdown-row" style="background-color: #e0f2fe; padding: 8px; border-radius: 6px; margin-top: 8px;">
+                                <span class="bd-label" style="color:#0369a1;">💰 إجمالي الإيرادات المجمعة (النتيجة النهائية)</span>
+                                <span class="bd-amount" style="color:#0369a1;"><t t-esc="'{:,.2f}'.format(wiz.net_profit)"/></span>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <div class="breakdown-row" style="background-color: #e0f2fe; padding: 8px; border-radius: 6px; margin-top: 8px;">
+                                <span class="bd-label" style="color:#0369a1;">💰 إجمالي الإيرادات المجمعة</span>
+                                <span class="bd-amount" style="color:#0369a1;"><t t-esc="'{:,.2f}'.format(wiz.total_income)"/></span>
+                            </div>
+                            
+                            <div class="breakdown-row" style="background-color: #ffedd5; padding: 8px; border-radius: 6px; margin-top: 8px;">
+                                <span class="bd-label" style="color:#c2410c;">🔧 يخصم: تكاليف الصيانة (إجمالي المصروفات)</span>
+                                <span class="bd-amount" style="color:#c2410c;">- <t t-esc="'{:,.2f}'.format(total_maint)"/></span>
+                            </div>
+                        </t>
+                    </div>
+
+                    <t t-if="invoices">
+                        <div class="sec-title s-income">🧾 الفواتير المحصلة المشمولة (<t t-esc="len(invoices)"/> فاتورة)</div>
+                        <table>
+                            <thead><tr>
+                                <th>#</th><th>رقم الفاتورة</th><th>التاريخ</th><th>المستأجر</th>
+                                <th>الوحدة</th><th>المبلغ بدون ضريبة</th><th>الضريبة</th><th>الإجمالي</th>
+                            </tr></thead>
+                            <tbody>
+                                <t t-set="row_idx" t-value="0"/>
+                                <t t-foreach="invoices" t-as="inv">
+                                    <t t-set="row_idx" t-value="row_idx + 1"/>
+                                    <tr>
+                                        <td><t t-esc="row_idx"/></td>
+                                        <td style="font-size:10px;"><t t-esc="inv.name"/></td>
+                                        <td><t t-esc="inv.invoice_date.strftime('%Y/%m/%d') if inv.invoice_date else ''"/></td>
+                                        <td><t t-esc="inv.partner_id.name"/></td>
+                                        <td><t t-esc="inv.unit_id.name if inv.unit_id else '—'"/></td>
+                                        <td><t t-esc="'{:,.2f}'.format(inv.amount_untaxed or 0)"/></td>
+                                        <td><t t-esc="'{:,.2f}'.format(inv.amount_tax or 0)"/></td>
+                                        <td><strong><t t-esc="'{:,.2f}'.format(inv.amount_total or 0)"/></strong></td>
+                                    </tr>
+                                </t>
+                                <tr class="total-row">
+                                    <td colspan="5" style="text-align:right;">الإجمالي الفواتير المحصلة</td>
+                                    <td><t t-esc="'{:,.2f}'.format(sum(invoices.mapped('amount_untaxed')))"/></td>
+                                    <td><t t-esc="'{:,.2f}'.format(sum(invoices.mapped('amount_tax')))"/></td>
+                                    <td><t t-esc="'{:,.2f}'.format(sum(invoices.mapped('amount_total')))"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </t>
+
+                    <t t-if="maint_requests">
+                        <div class="sec-title s-maint">🔧 طلبات الصيانة المنجزة (<t t-esc="len(maint_requests)"/> طلب)</div>
+                        <table>
+                            <thead><tr>
+                                <th>#</th><th>الطلب</th><th>الوحدة/المبنى</th>
+                                <th>نوع الصيانة</th><th>من يتحمل</th><th>التكلفة</th>
+                            </tr></thead>
+                            <tbody>
+                                <t t-set="m_idx" t-value="0"/>
+                                <t t-foreach="maint_requests" t-as="m">
+                                    <t t-set="m_idx" t-value="m_idx + 1"/>
+                                    <tr>
+                                        <td><t t-esc="m_idx"/></td>
+                                        <td style="font-size:10px;"><t t-esc="m.name"/></td>
+                                        <td><t t-esc="m.unit_id.name if m.unit_id else (m.building_id.name if m.building_id else '—')"/></td>
+                                        <td><t t-esc="dict([('corrective','تصحيحية'),('comprehensive','شاملة')]).get(m.maint_type,'—')"/></td>
+                                        <td><t t-esc="dict([('owner','المالك'),('tenant','المستأجر'),('both','الطرفين')]).get(m.cost_responsibility,'—')"/></td>
+                                        <td><t t-esc="'{:,.2f}'.format(m.total_cost or 0)"/></td>
+                                    </tr>
+                                </t>
+                                <tr class="total-row">
+                                    <td colspan="5" style="text-align:right;">إجمالي تكاليف الصيانة</td>
+                                    <td><t t-esc="'{:,.2f}'.format(total_maint)"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </t>
+
+                    <t t-if="statements">
+                        <div class="sec-title s-comm">📋 كشوفات الملاك المضمنة (<t t-esc="len(statements)"/> سجل)</div>
+                        <table>
+                            <thead><tr>
+                                <th>#</th><th>التاريخ</th><th>العقد</th>
+                                <th>إجمالي الإيجار</th><th>عمولة الشركة المحصلة</th><th>الضريبة</th><th>صافي المالك</th>
+                            </tr></thead>
+                            <tbody>
+                                <t t-set="s_idx" t-value="0"/>
+                                <t t-foreach="statements" t-as="s">
+                                    <t t-set="s_idx" t-value="s_idx + 1"/>
+                                    <tr>
+                                        <td><t t-esc="s_idx"/></td>
+                                        <td><t t-esc="s.date.strftime('%Y/%m/%d') if s.date else ''"/></td>
+                                        <td><t t-esc="s.contract_id.name if s.contract_id else '—'"/></td>
+                                        <td><t t-esc="'{:,.2f}'.format(s.gross_amount or 0)"/></td>
+                                        <td style="color:#7c3aed; font-weight:700;"><t t-esc="'{:,.2f}'.format(s.commission_amount or 0)"/></td>
+                                        <td><t t-esc="'{:,.2f}'.format(s.vat_amount or 0)"/></td>
+                                        <td><strong><t t-esc="'{:,.2f}'.format(s.net_amount or 0)"/></strong></td>
+                                    </tr>
+                                </t>
+                                <tr class="total-row">
+                                    <td colspan="3" style="text-align:right;">الإجمالي</td>
+                                    <td><t t-esc="'{:,.2f}'.format(sum(statements.mapped('gross_amount')))"/></td>
+                                    <td><t t-esc="'{:,.2f}'.format(stmt_commission)"/></td>
+                                    <td><t t-esc="'{:,.2f}'.format(sum(statements.mapped('vat_amount')))"/></td>
+                                    <td><t t-esc="'{:,.2f}'.format(sum(statements.mapped('net_amount')))"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </t>
+
+                    <t t-if="wiz.report_target == 'company'">
+                        <div class="net-box-pos">
+                            <div class="net-label">النتيجة النهائية (إجمالي الإيرادات للشركة)</div>
+                            <div class="net-amount-pos"><t t-esc="'{:,.2f}'.format(net_profit)"/> ريال</div>
+                            <div style="font-size:14px; margin-top:8px; color:#166534; font-weight:700;">✅ ربح محقق</div>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <t t-if="net_profit >= 0">
+                            <div class="net-box-pos">
+                                <div class="net-label">النتيجة النهائية للمالك: (الإيرادات - تكاليف الصيانة)</div>
+                                <div class="net-amount-pos"><t t-esc="'{:,.2f}'.format(net_profit)"/> ريال</div>
+                                <div style="font-size:14px; margin-top:8px; color:#166534; font-weight:700;">✅ رصيد موجب (يستحقه المالك)</div>
+                            </div>
+                        </t>
+                        <t t-else="">
+                            <div class="net-box-neg">
+                                <div class="net-label">النتيجة النهائية للمالك: (الإيرادات - تكاليف الصيانة)</div>
+                                <div class="net-amount-neg"><t t-esc="'{:,.2f}'.format(net_profit)"/> ريال</div>
+                                <div style="font-size:14px; margin-top:8px; color:#991b1b; font-weight:700;">⚠️ رصيد سالب (مستحق على المالك)</div>
+                            </div>
+                        </t>
+                    </t>
+
+                    <div class="footer">
+                        تم إنشاء هذا التقرير بواسطة نظام إدارة العقارات —
+                        <span t-esc="datetime.datetime.now().strftime('%Y/%m/%d %H:%M')"/>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+</odoo>

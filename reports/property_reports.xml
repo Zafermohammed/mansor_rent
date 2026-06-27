@@ -1,0 +1,376 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_owner_receipt" model="ir.actions.report">
+        <field name="name">سند تسوية مستحقات مالك (مجمّع)</field>
+        <field name="model">property.owner.statement</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">mansor_rent.report_owner_receipt_template</field>
+        <field name="report_file">mansor_rent.report_owner_receipt_template</field>
+        <field name="print_report_name">'سداد مالي - ' + (object.owner_id.name)</field>
+        <field name="binding_model_id" ref="model_property_owner_statement"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- تصميم الكشف المجمّع (Batch Payment Statement) -->
+    <template id="report_owner_receipt_template">
+        <t t-call="web.html_container">
+            <t t-set="first_doc" t-value="docs[0]"/>
+            <t t-call="web.external_layout">
+                <div class="page">
+                    
+                    <style>
+                        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&amp;display=swap');
+                        .page, h2, p, span, table, th, td, strong { font-family: 'Tajawal', sans-serif !important; }
+                        table thead th {
+                            background-color: #f8f9fa !important; color: #2c3e50 !important;
+                            font-weight: 700 !important; border-bottom: 2px solid #008A8A !important; padding: 12px 8px !important;
+                        }
+                        h2 { color: #008A8A !important; font-weight: 700 !important; padding-bottom: 5px; }
+                    </style>
+
+                    <div class="row">
+                        <div class="col-12 text-center mt-4 mb-4">
+                            <h2>سند مدفوعات شامل للمالك</h2>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4 mb-4" id="informations">
+                        <div class="col-auto mw-100 mb-2">
+                            <strong>اسم المالك (Partner): </strong>
+                            <p class="m-0" t-field="first_doc.owner_id"/>
+                        </div>
+                        <div class="col-auto mw-100 mb-2">
+                            <strong>تاريخ المطالبة المجمعة: </strong>
+                            <p class="m-0" t-esc="datetime.datetime.now().strftime('%Y-%m-%d')"/>
+                        </div>
+                        <div class="col-auto mw-100 mb-2">
+                            <strong>عدد الدفعات المجمعة: </strong>
+                            <p class="m-0" t-esc="len(docs)"/>
+                        </div>
+                    </div>
+
+                    <table class="table table-sm o_main_table mt-4 border">
+                        <thead>
+                            <tr>
+                                <th class="text-start">رقم العقد</th>
+                                <th class="text-start">فاتورة المستأجر الأصلية</th>
+                                <th class="text-end">قيمة الإيجار</th>
+                                <th class="text-end">العمولة</th>
+                                <th class="text-end">الضريبة</th>
+                                <th class="text-end">المسجل للمالك (Net)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="total_gross" t-value="0"/>
+                            <t t-set="total_comm" t-value="0"/>
+                            <t t-set="total_vat" t-value="0"/>
+                            <t t-set="total_net" t-value="0"/>
+                            
+                            <t t-foreach="docs" t-as="o">
+                                <tr>
+                                    <td class="text-start"><span t-field="o.contract_id"/></td>
+                                    <td class="text-start"><span t-field="o.invoice_id"/></td>
+                                    <td class="text-end"><span t-field="o.gross_amount"/></td>
+                                    <td class="text-end"><span t-field="o.commission_amount"/></td>
+                                    <td class="text-end"><span t-field="o.vat_amount"/></td>
+                                    <td class="text-end"><strong><span t-field="o.net_amount"/></strong></td>
+                                </tr>
+                                
+                                <t t-set="total_gross" t-value="total_gross + o.gross_amount"/>
+                                <t t-set="total_comm" t-value="total_comm + o.commission_amount"/>
+                                <t t-set="total_vat" t-value="total_vat + o.vat_amount"/>
+                                <t t-set="total_net" t-value="total_net + o.net_amount"/>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <!-- ============================================== -->
+                    <!-- مستقطعات الصيانة مفصلة (سطر سطر)               -->
+                    <!-- ============================================== -->
+                    <t t-set="all_settled_invoices" t-value="docs.mapped('settled_maintenance_invoice_ids')"/>
+                    
+                    <t t-if="all_settled_invoices">
+                        <div class="mt-4">
+                            <h5 style="color: darkred; border-bottom: 2px solid darkred; padding-bottom: 5px;">تفاصيل الصيانة والخدمات المخصومة:</h5>
+                            <table class="table table-sm table-bordered">
+                                <thead>
+                                    <tr style="background-color: #fce4e4;">
+                                        <th style="width: 15%;">رقم الفاتورة</th>
+                                        <th style="width: 50%;">تفاصيل عملية الصيانة / المصروف</th>
+                                        <th style="width: 15%;">تاريخ الفاتورة</th>
+                                        <th class="text-end" style="width: 20%;">المبلغ المخصوم (ریال)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="all_settled_invoices" t-as="inv">
+                                        <!-- الدوران حول تفاصيل الفاتورة (سطر سطر) لإظهار البنود بدقة -->
+                                        <t t-foreach="inv.invoice_line_ids.filtered(lambda l: l.display_type not in ('line_section', 'line_note'))" t-as="line">
+                                            <tr>
+                                                <td><span t-field="inv.name"/></td>
+                                                <td>
+                                                    <!-- هذا سيطبع وصف الصيانة الدقيق المسجل في السطر -->
+                                                    <span t-field="line.name"/>
+                                                </td>
+                                                <td><span t-field="inv.invoice_date"/></td>
+                                                <td class="text-end"><span t-field="line.price_total"/></td>
+                                            </tr>
+                                        </t>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </t>
+
+                    <!-- ============================================== -->
+                    <!-- الإقفال المالي النهائي (الصافي البنكي المحول)  -->
+                    <!-- ============================================== -->
+                    <div class="row mt-3 text-end">
+                        <div class="col-8 offset-4">
+                            <table class="table table-borderless">
+                                <tr style="font-size: 1.2em; border-top: 2px solid black;">
+                                    <td><strong>إجمالي المُستحق العام (قبل الصيانة):</strong></td>
+                                    <td><span t-esc="total_net" t-options='{"widget": "monetary", "display_currency": first_doc.currency_id}'/></td>
+                                </tr>
+                                
+                                <t t-if="all_settled_invoices">
+                                    <tr style="color: red;">
+                                        <td><strong>إجمالي مستقطعات الصيانة:</strong></td>
+                                        <td>
+                                            <t t-set="total_deductions" t-value="sum(all_settled_invoices.mapped('amount_total'))"/>
+                                            (<span t-esc="total_deductions" t-options='{"widget": "monetary", "display_currency": first_doc.currency_id}'/>)
+                                        </td>
+                                    </tr>
+                                </t>
+                                <t t-else="">
+                                    <t t-set="total_deductions" t-value="0"/>
+                                </t>
+
+                                <t t-set="total_residual" t-value="sum(docs.mapped('residual_amount'))"/>
+                                <t t-set="net_after_deductions" t-value="total_net - total_deductions"/>
+                                <t t-set="total_paid" t-value="net_after_deductions - total_residual"/>
+
+                                <tr style="color: #059669; font-size: 1.2em;">
+                                    <td><strong>إجمالي المدفوع للمالك:</strong></td>
+                                    <td><span t-esc="total_paid" t-options='{"widget": "monetary", "display_currency": first_doc.currency_id}'/></td>
+                                </tr>
+
+                                <tr style="font-size: 1.4em; font-weight: bold; background-color: #fef2f2; color: #dc2626;">
+                                    <td>المتبقي (الرصيد المستحق):</td>
+                                    <td>
+                                        <span t-esc="total_residual" t-options='{"widget": "monetary", "display_currency": first_doc.currency_id}'/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_property_income_expense" model="ir.actions.report">
+        <field name="name">إيرادات ومصروفات العقار</field>
+        <field name="model">property.owner.statement</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">mansor_rent.report_property_income_expense_template</field>
+        <field name="report_file">mansor_rent.report_property_income_expense_template</field>
+        <field name="print_report_name">'إيرادات ومصروفات - ' + (object.owner_id.name)</field>
+        <field name="binding_model_id" ref="model_property_owner_statement"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_property_income_expense_template">
+        <t t-call="web.html_container">
+            <t t-set="first_doc" t-value="docs and docs[0]"/>
+            <t t-set="currency" t-value="first_doc.currency_id if first_doc else (res_company.currency_id if res_company else False)"/>
+            <t t-set="building" t-value="first_doc.contract_id.building_id if first_doc and first_doc.contract_id and first_doc.contract_id.building_id else False"/>
+            <t t-set="building_no" t-value="(building.building_code.split('-')[1] if building and building.building_code and '-' in building.building_code else (building.id if building else ''))"/>
+
+            <t t-set="all_settled_invoices" t-value="docs.mapped('settled_maintenance_invoice_ids')"/>
+            
+            <!-- تم تعديل حسبة السطور لكي تشمل سطور الفاتورة الداخلية -->
+            <t t-set="maintenance_lines" t-value="all_settled_invoices.mapped('invoice_line_ids').filtered(lambda l: l.display_type not in ('line_section', 'line_note'))"/>
+
+            <t t-set="date_from" t-value="min(docs.mapped('date')) if docs else False"/>
+            <t t-set="date_to" t-value="max(docs.mapped('date')) if docs else False"/>
+
+            <t t-set="total_income" t-value="sum(docs.mapped('gross_amount'))"/>
+            <t t-set="total_expense_commission" t-value="sum(docs.mapped('commission_amount'))"/>
+            <t t-set="total_tax_commission" t-value="sum(docs.mapped('vat_amount'))"/>
+            <t t-set="total_expense_invoices" t-value="sum(all_settled_invoices.mapped('amount_untaxed'))"/>
+            <t t-set="total_tax_invoices" t-value="sum(all_settled_invoices.mapped('amount_tax'))"/>
+
+            <t t-set="total_expense" t-value="total_expense_commission + total_expense_invoices"/>
+            <t t-set="total_tax" t-value="total_tax_commission + total_tax_invoices"/>
+            <t t-set="net_owner" t-value="total_income - total_expense - total_tax"/>
+            <t t-set="line_count" t-value="len(docs) + len(maintenance_lines)"/>
+
+            <div class="page" dir="rtl">
+                <style>
+                    .page, h1, h2, h3, h4, h5, p, span, table, th, td, strong { font-family: "DejaVu Sans", Arial, sans-serif; }
+                    .page { font-size: 14px; color: #000; }
+                    .header-table, .main-table, .small-table { width: 100%; border-collapse: collapse; }
+                    .header-table td { border: 1px solid #000; padding: 6px 8px; vertical-align: middle; }
+                    .main-table th, .main-table td { border: 1px solid #000; padding: 6px 8px; vertical-align: middle; }
+                    .main-table th { font-weight: 700; text-align: center; }
+                    .num { text-align: center; white-space: nowrap; }
+                    .text-center { text-align: center; }
+                    .text-right { text-align: right; }
+                    .mt-12 { margin-top: 12px; }
+                    .mt-24 { margin-top: 24px; }
+                    .w-25 { width: 25%; }
+                    .w-10 { width: 10%; }
+                    .w-12 { width: 12%; }
+                    .w-15 { width: 15%; }
+                    .w-16 { width: 16%; }
+                    .w-20 { width: 20%; }
+                    .w-30 { width: 30%; }
+                    .small-table td { border: 1px solid #000; padding: 4px 8px; }
+                </style>
+
+                <table class="header-table">
+                    <tr>
+                        <td class="text-center w-30"><strong>إيرادات ومصروفات العقار الرئيسي رقم</strong></td>
+                        <td class="text-center w-10"><strong><span t-esc="building_no"/></strong></td>
+                        <td class="text-right w-30">
+                            <strong>
+                                <span t-if="building">(<span t-esc="building.name"/>)</span>
+                                <span t-if="first_doc and first_doc.owner_id"> - المالك: <span t-esc="first_doc.owner_id.name"/></span>
+                            </strong>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-center"><strong>خلال الفترة من</strong></td>
+                        <td class="text-center" colspan="2">
+                            <strong>
+                                <span t-if="date_from" t-esc="date_from.strftime('%Y/%m/%d')"/>
+                                <span> إلى </span>
+                                <span t-if="date_to" t-esc="date_to.strftime('%Y/%m/%d')"/>
+                            </strong>
+                        </td>
+                    </tr>
+                </table>
+
+                <table class="main-table mt-12">
+                    <thead>
+                        <tr>
+                            <th class="w-12">رقم السند</th>
+                            <th class="w-10">نوع السند</th>
+                            <th>البيان</th>
+                            <th class="w-12">قيمة الإيراد</th>
+                            <th class="w-12">قيمة المصروف</th>
+                            <th class="w-12">قيمة الضريبة</th>
+                            <th class="w-16">ملاحظات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="docs" t-as="o">
+                            <tr>
+                                <td class="num">
+                                    <span t-esc="(o.invoice_id.payment_id.name if o.invoice_id and o.invoice_id.payment_id else (o.invoice_id.name if o.invoice_id else (o.settlement_move_id.name if o.settlement_move_id else '')))"/>
+                                </td>
+                                <td class="text-center">الإيراد</td>
+                                <td class="text-right">
+                                    <t t-set="subject" t-value="(o.invoice_id.unit_id.name if o.invoice_id and o.invoice_id.unit_id else (o.contract_id.unit_id.name if o.contract_id and o.contract_id.unit_id else (o.invoice_id.building_id.name if o.invoice_id and o.invoice_id.building_id else (building.name if building else ''))))"/>
+                                    <t t-if="subject">
+                                        <span t-esc="'دفعة من إيجار %s' % subject"/>
+                                    </t>
+                                    <t t-else="">
+                                        <span t-esc="(o.invoice_id.invoice_origin if o.invoice_id and o.invoice_id.invoice_origin else (o.invoice_id.ref if o.invoice_id and o.invoice_id.ref else ''))"/>
+                                    </t>
+                                    <t t-if="o.invoice_id and o.invoice_id.period_from and o.invoice_id.period_to">
+                                        <span t-esc="' من %s إلى %s' % (o.invoice_id.period_from.strftime('%Y/%m/%d'), o.invoice_id.period_to.strftime('%Y/%m/%d'))"/>
+                                    </t>
+                                </td>
+                                <td class="num"><span t-esc="'{:,.2f}'.format(o.gross_amount or 0.0)"/></td>
+                                <td class="num"><span t-esc="'{:,.2f}'.format(o.commission_amount or 0.0)"/></td>
+                                <td class="num"><span t-esc="'{:,.2f}'.format(o.vat_amount or 0.0)"/></td>
+                                <td class="text-right">
+                                    <t t-if="o.commission_amount and o.owner_id and o.owner_id.commission">
+                                        <span t-esc="'%s%% أتعاب المكتب' % (o.owner_id.commission)"/>
+                                    </t>
+                                </td>
+                            </tr>
+                        </t>
+
+                        <!-- طباعة تفاصيل سطور الصيانة هنا أيضاً -->
+                        <t t-foreach="all_settled_invoices" t-as="inv">
+                            <t t-foreach="inv.invoice_line_ids.filtered(lambda l: l.display_type not in ('line_section', 'line_note'))" t-as="line">
+                                <tr>
+                                    <td class="num"><span t-esc="inv.name or ''"/></td>
+                                    <td class="text-center">صيانة ومصروفات</td>
+                                    <td class="text-right">
+                                        <!-- نجلب تفاصيل العملية مباشرة من وصف السطر -->
+                                        <span t-esc="line.name or 'مصروفات صيانة'"/>
+                                    </td>
+                                    <td class="num">0.00</td>
+                                    <td class="num"><span t-esc="'{:,.2f}'.format(line.price_subtotal or 0.0)"/></td>
+                                    <td class="num"><span t-esc="'{:,.2f}'.format(line.price_total - line.price_subtotal or 0.0)"/></td>
+                                    <td/>
+                                </tr>
+                            </t>
+                        </t>
+
+                        <tr>
+                            <td colspan="3" class="text-center"><strong>المجموع</strong></td>
+                            <td class="num"><strong><span t-esc="'{:,.2f}'.format(total_income or 0.0)"/></strong></td>
+                            <td class="num"><strong><span t-esc="'{:,.2f}'.format(total_expense or 0.0)"/></strong></td>
+                            <td class="num"><strong><span t-esc="'{:,.2f}'.format(total_tax or 0.0)"/></strong></td>
+                            <td class="text-right"/>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="mt-12" style="display: flex; justify-content: flex-end;">
+                    <table class="small-table" style="width: 160px;">
+                        <tr>
+                            <td class="text-center"><strong>العدد</strong></td>
+                            <td class="text-center"><strong><span t-esc="line_count"/></strong></td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="mt-12">
+                    <table class="small-table" style="width: 55%;">
+                        <tr>
+                            <td class="text-center"><strong>الصافي للمالك</strong></td>
+                            <td class="num"><strong><span t-esc="'{:,.2f}'.format(net_owner or 0.0)"/></strong></td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="mt-24" style="display: flex; justify-content: space-between;">
+                    <div class="text-right" style="width: 50%;">
+                        <strong>صافي الحساب</strong>
+                    </div>
+                    <div class="num" style="width: 50%;">
+                        <strong><span t-esc="'{:,.2f}'.format(net_owner or 0.0)"/></strong>
+                    </div>
+                </div>
+
+                <div class="mt-12 text-center">
+                    <t t-if="currency">
+                        <span>( <span t-esc="currency.with_context(lang='ar_001').amount_to_text(net_owner or 0.0)"/> )</span>
+                    </t>
+                </div>
+
+                <div class="mt-24 text-center" style="font-size: 13px;">
+                    <strong>ملاحظة:</strong>
+                    <span> يعتبر الحساب صحيحاً إذا لم يصلنا أي اعتراض منكم خلال (15 يوم) خمسة عشر يوماً من تاريخه ، مع وافر الشكر والتقدير ،،،</span>
+                </div>
+
+                <div class="mt-24" style="display: flex; justify-content: space-between; text-align: center;">
+                    <div style="width: 48%;">
+                        <div>مكتب</div>
+                        <div>عبدالعزيز بن عبدالرحمن المنصور</div>
+                    </div>
+                    <div style="width: 48%;">
+                        <div>الحسابات والكمبيوتر</div>
+                        <div>أحمد عون</div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

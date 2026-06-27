@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================== -->
+    <!-- 1. تقرير المستأجرين (Tenants Report)           -->
+    <!-- ============================================== -->
+    <record id="action_report_tenants" model="ir.actions.report">
+        <field name="name">تقرير المستأجرين</field>
+        <field name="model">res.partner</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">mansor_rent.report_tenants_template</field>
+        <field name="report_file">mansor_rent.report_tenants_template</field>
+    </record>
+
+    <template id="report_tenants_template">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page" style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">
+                    <div class="text-center" style="margin-bottom: 30px;">
+                        <h2 style="color: #0f172a; font-weight: 900; border-bottom: 2px solid #0ea5e9; padding-bottom: 10px; display: inline-block;">تقرير بيانات المستأجرين</h2>
+                    </div>
+                    <table class="table table-bordered table-striped" style="border-radius: 10px; overflow: hidden; width: 100%;">
+                        <thead style="background: linear-gradient(135deg, #0ea5e9, #0284c7); color: white; text-align: right;">
+                            <tr>
+                                <th style="padding: 12px;">اسم المستأجر</th>
+                                <th style="padding: 12px;">رقم الهاتف</th>
+                                <th style="padding: 12px;">البريد الإلكتروني</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="docs" t-as="doc">
+                                <tr>
+                                    <td style="padding: 10px; font-weight: bold;"><t t-esc="doc.name"/></td>
+                                    <td style="padding: 10px;"><t t-esc="doc.phone or doc.mobile or 'غير متوفر'"/></td>
+                                    <td style="padding: 10px;"><t t-esc="doc.email or 'غير متوفر'"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- ============================================== -->
+    <!-- 2. تقرير الملاك (Owners Report)                -->
+    <!-- ============================================== -->
+    <record id="action_report_owners" model="ir.actions.report">
+        <field name="name">تقرير الملاك</field>
+        <field name="model">res.partner</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">mansor_rent.report_owners_template</field>
+        <field name="report_file">mansor_rent.report_owners_template</field>
+    </record>
+
+    <template id="report_owners_template">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page" style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">
+                    <div class="text-center" style="margin-bottom: 30px;">
+                        <h2 style="color: #0f172a; font-weight: 900; border-bottom: 2px solid #22c55e; padding-bottom: 10px; display: inline-block;">تقرير بيانات الملاك</h2>
+                    </div>
+                    <table class="table table-bordered table-striped" style="border-radius: 10px; overflow: hidden; width: 100%;">
+                        <thead style="background: linear-gradient(135deg, #22c55e, #16a34a); color: white; text-align: right;">
+                            <tr>
+                                <th style="padding: 12px;">اسم المالك</th>
+                                <th style="padding: 12px;">رقم الهاتف</th>
+                                <th style="padding: 12px;">البريد الإلكتروني</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="docs" t-as="doc">
+                                <tr>
+                                    <td style="padding: 10px; font-weight: bold;"><t t-esc="doc.name"/></td>
+                                    <td style="padding: 10px;"><t t-esc="doc.phone or doc.mobile or 'غير متوفر'"/></td>
+                                    <td style="padding: 10px;"><t t-esc="doc.email or 'غير متوفر'"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- ============================================== -->
+    <!-- 3. تقرير المباني (Buildings Report)            -->
+    <!-- ============================================== -->
+    <record id="action_report_buildings" model="ir.actions.report">
+        <field name="name">تقرير المباني</field>
+        <field name="model">property.building</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">mansor_rent.report_buildings_template</field>
+        <field name="report_file">mansor_rent.report_buildings_template</field>
+    </record>
+
+    <template id="report_buildings_template">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page" style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">
+                    <div class="text-center" style="margin-bottom: 30px;">
+                        <h2 style="color: #0f172a; font-weight: 900; border-bottom: 2px solid #8b5cf6; padding-bottom: 10px; display: inline-block;">تقرير الإحصائيات للمباني والمجمعات</h2>
+                    </div>
+                    <table class="table table-bordered table-striped" style="border-radius: 10px; overflow: hidden; width: 100%;">
+                        <thead style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white; text-align: right;">
+                            <tr>
+                                <th style="padding: 12px;">اسم المبنى</th>
+                                <th style="padding: 12px;">الكود (الرمز)</th>
+                                <th style="padding: 12px;">العنوان / الموقع</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="docs" t-as="doc">
+                                <tr>
+                                    <td style="padding: 10px; font-weight: bold;"><t t-esc="doc.name"/></td>
+                                    <td style="padding: 10px;"><t t-esc="doc.code or '---'"/></td>
+                                    <td style="padding: 10px;">
+                                        <t t-if="doc.street"><t t-esc="doc.street"/> - </t>
+                                        <t t-if="doc.city"><t t-esc="doc.city"/></t>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- ============================================== -->
+    <!-- 4. تقرير الصيانة (Maintenance Report)          -->
+    <!-- ============================================== -->
+    <record id="action_report_maintenance" model="ir.actions.report">
+        <field name="name">تقرير طلبات الصيانة</field>
+        <field name="model">maintenance.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">mansor_rent.report_maintenance_template</field>
+        <field name="report_file">mansor_rent.report_maintenance_template</field>
+    </record>
+
+    <template id="report_maintenance_template">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page" style="font-family: 'Cairo', 'Tajawal', sans-serif; direction: rtl;">
+                    <div class="text-center" style="margin-bottom: 30px;">
+                        <h2 style="color: #0f172a; font-weight: 900; border-bottom: 2px solid #f43f5e; padding-bottom: 10px; display: inline-block;">تقرير طلبات الصيانة</h2>
+                    </div>
+                    <table class="table table-bordered table-striped" style="border-radius: 10px; overflow: hidden; width: 100%;">
+                        <thead style="background: linear-gradient(135deg, #f43f5e, #e11d48); color: white; text-align: right;">
+                            <tr>
+                                <th style="padding: 12px;">اسم الطلب</th>
+                                <th style="padding: 12px;">تاريخ الطلب</th>
+                                <th style="padding: 12px;">المرحلة (الحالة)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="docs" t-as="doc">
+                                <tr>
+                                    <td style="padding: 10px; font-weight: bold;"><t t-esc="doc.name"/></td>
+                                    <td style="padding: 10px;"><t t-esc="doc.request_date"/></td>
+                                    <td style="padding: 10px;"><t t-esc="doc.stage_id.name if doc.stage_id else 'جديد'"/></td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

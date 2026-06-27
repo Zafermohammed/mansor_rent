@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_contract_cancel_wizard_form" model="ir.ui.view">
+        <field name="name">property.contract.cancel.wizard.form</field>
+        <field name="model">property.contract.cancel.wizard</field>
+        <field name="arch" type="xml">
+            <form string="معالج إلغاء وتصفية العقد">
+                <!-- هذا الحقل ضروري جداً لكي تعمل الشروط الذكية (يجب أن يبقى مخفياً) -->
+                <field name="has_paid_invoices" invisible="1"/>
+            
+                <!-- رسالة طمأنة باللون الأزرق إذا كان العقد بلا مدفوعات -->
+                <div class="alert alert-info text-center" role="alert" invisible="has_paid_invoices">
+                    <strong>ℹ️ عقد غير مسدد:</strong> العميل لم يقم بسداد أي مبالغ حتى الآن. سيتم إلغاء وعكس جميع الفواتير المعلقة فوراً دون أي أثر مالي معقد.
+                </div>
+                <!-- تنبيه باللون البرتقالي التحذيري إذا كان العقد به مدفوعات -->
+                <div class="alert alert-warning text-center" role="alert" invisible="not has_paid_invoices">
+                    <strong>⚠️ تنبيه هام:</strong> هذا العقد يحتوي على فواتير مسددة أو دفعة تأمين! يرجى تحديد طريقة التصفية والمعالجة المحاسبية المناسبة بحذر.
+                </div>
+                <group>
+                    <group>
+                        <field name="contract_id" readonly="1" options="{'no_open': True}"/>
+                    </group>
+                    <group>
+                        <field name="cancel_reason" placeholder="...سجل مبررات وأسباب الإلغاء هنا للتدقيق"/>
+                    </group>
+                </group>
+            
+                <!-- إخفاء قسم المعالجة المحاسبية بالكامل إذا لم يكن هناك مدفوعات -->
+                <group string="المعالجة المحاسبية" invisible="not has_paid_invoices">
+                    <field name="cancel_type" widget="radio"/>
+                    <field name="settlement_amount" invisible="cancel_type != 'settlement'"/>
+                    <field name="settlement_desc" invisible="cancel_type != 'settlement'"/>
+                    <field name="settlement_account_id" invisible="cancel_type != 'settlement'"/>
+                </group>
+            
+                <footer>
+                    <button name="action_confirm_cancel" string="اعتماد وتنفيذ الإلغاء" type="object" class="btn-danger"/>
+                    <button string="تراجع وإغلاق" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    
+    <!-- تحديث شاشة العقد: لإظهار سبب الإلغاء في الفرم الخاص بالعقد -->
+    <record id="view_property_contract_form_inherit_cancel" model="ir.ui.view">
+        <field name="name">property.contract.form.inherit.cancel</field>
+        <field name="model">property.contract</field>
+        <field name="inherit_id" ref="view_property_contract_form"/> <!-- بدّل الاسم لـ ID فرم العقد שלך -->
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                 <div class="alert alert-warning" invisible="state != 'cancelled'">
+                     <strong>سبب الإلغاء الموثق: </strong>
+                     <field name="cancel_reason" readonly="1"/>
+                 </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>
